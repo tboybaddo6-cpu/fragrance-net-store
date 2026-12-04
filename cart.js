@@ -190,20 +190,6 @@
   });
 };
 
-        "NEW FRAGRANCE NET ORDER\n\n" +
-        items + "\n\nTOTAL: " + money(total) +
-        "\n\nCustomer: " + f.get("name") +
-        "\nPhone: " + f.get("phone") +
-        "\nAddress: " + f.get("address") +
-        "\nPayment: " + f.get("payment") +
-        "\n\nPlease confirm my order and send payment instructions.";
-        
-      window.open(
-        "https://wa.me/" + WHATSAPP +
-        "?text=" + encodeURIComponent(message),
-        "_blank"
-      );
-    };
   }
   
   function addButtons() {
