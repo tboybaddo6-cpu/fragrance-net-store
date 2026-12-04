@@ -1,242 +1,567 @@
 
-/* FRAGRANCE NET SHOPPING CART */
-(() => {
+/* FRAGRANCE NET - COMPLETE SHOPPING CART */
+(function () {
+  "use strict";
+
   const WHATSAPP = "15758327844";
+  const ORDER_FORM = "https://formsubmit.app/f/4xjkqke7ft";
+
   const PAYMENT_METHODS = [
-    "CASHAPP", "PAYPAL", "ZELLE", "CHIME", "US BANK",
-    "Western Union", "APPLE PAY", "VENMO", "GIFT CARD",
-    "BITCOIN", "E-Transfer", "OnePay", "GCash"
+    "CASHAPP",
+    "PAYPAL",
+    "ZELLE",
+    "CHIME",
+    "US BANK",
+    "Western Union",
+    "APPLE PAY",
+    "VENMO",
+    "GIFT CARD",
+    "BITCOIN",
+    "E-Transfer",
+    "OnePay",
+    "GCash"
   ];
 
   let cart = [];
+
   try {
-    cart = JSON.parse(localStorage.getItem("fragranceCart") || "[]");
-  } catch (e) {}
+    cart = JSON.parse(
+      localStorage.getItem("fragranceCart") || "[]"
+    );
 
-  const save = () =>
-    localStorage.setItem("fragranceCart", JSON.stringify(cart));
-
-  const money = n => "$" + Number(n).toFixed(2);
-
-  const css = document.createElement("style");
-  css.textContent = `
-    .fn-add,.fn-open,.fn-submit {
-      background:#c9a45c;color:#111;border:0;padding:12px;
-      border-radius:6px;font-weight:bold;cursor:pointer;
-    }
-    .fn-add{width:100%;margin-top:10px}
-    .fn-open{position:fixed;right:15px;bottom:18px;z-index:9998}
-    .fn-window{display:none;position:fixed;inset:0;background:#000b;
-      z-index:99999;align-items:center;justify-content:center;padding:12px}
-    .fn-box{background:white;color:#222;padding:20px;border-radius:10px;
-      width:100%;max-width:520px;max-height:90vh;overflow:auto;font-family:Arial}
-    .fn-box input,.fn-box textarea,.fn-box select{
-      width:100%;box-sizing:border-box;padding:12px;margin:5px 0 12px;
-      border:1px solid #bbb;border-radius:5px
-    }
-    .fn-submit{width:100%;margin-top:12px}
-    .fn-item{padding:12px 0;border-bottom:1px solid #ddd}
-    .fn-close{float:right;font-size:24px;background:none;border:0}
-  `;
-  document.head.appendChild(css);
-
-  const open = document.createElement("button");
-  open.className = "fn-open";
-  open.type = "button";
-  open.innerHTML = 'MY CART (<span id="fn-count">0</span>)';
-  document.body.appendChild(open);
-
-  const windowBox = document.createElement("div");
-  windowBox.className = "fn-window";
-  windowBox.innerHTML = `
-    <div class="fn-box">
-      <button class="fn-close" type="button">×</button>
-      <div id="fn-content"></div>
-    </div>`;
-  document.body.appendChild(windowBox);
-
-  const content = windowBox.querySelector("#fn-content");
-
-  function count() {
-    document.getElementById("fn-count").textContent =
-      cart.reduce((s,p) => s + p.qty, 0);
+    if (!Array.isArray(cart)) cart = [];
+  } catch (error) {
+    cart = [];
   }
 
-  function add(name, price) {
-    const item = cart.find(p => p.name === name);
-    if (item) item.qty++;
-    else cart.push({name,price,qty:1});
-    save();
-    count();
+  function saveCart() {
+    try {
+      localStorage.setItem(
+        "fragranceCart",
+        JSON.stringify(cart)
+      );
+    } catch (error) {
+      console.warn("Cart could not be saved.", error);
+    }
+  }
+
+  function money(amount) {
+    return "$" + Number(amount).toFixed(2);
+  }
+
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    });
+  }
+
+  function createCart() {
+    if (document.getElementById("fn-cart-button")) return;
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+      #fn-cart-button {
+        position:fixed;
+        right:16px;
+        bottom:100px;
+        z-index:99998;
+        background:#c9a45c;
+        color:#111;
+        border:0;
+        border-radius:7px;
+        padding:14px 18px;
+        font-weight:bold;
+        font-size:13px;
+        cursor:pointer;
+        box-shadow:0 3px 12px #0008;
+      }
+
+      .fn-add {
+        display:block;
+        width:100%;
+        margin-top:10px;
+        padding:13px;
+        background:#c9a45c;
+        color:#111;
+        border:0;
+        border-radius:5px;
+        font-weight:bold;
+        cursor:pointer;
+      }
+
+      #fn-cart-overlay {
+        display:none;
+        position:fixed;
+        inset:0;
+        z-index:999999;
+        background:rgba(0,0,0,.8);
+        align-items:center;
+        justify-content:center;
+        padding:14px;
+      }
+
+      .fn-cart-box {
+        width:100%;
+        max-width:520px;
+        max-height:90vh;
+        overflow-y:auto;
+        background:#fff;
+        color:#222;
+        padding:20px;
+        border-radius:10px;
+        font-family:Arial,sans-serif;
+      }
+
+      .fn-cart-box h2 {
+        margin-top:8px;
+        color:#17130c;
+      }
+
+      .fn-close {
+        float:right;
+        border:0;
+        background:none;
+        font-size:28px;
+        cursor:pointer;
+      }
+
+      .fn-item {
+        padding:13px 0;
+        border-bottom:1px solid #ddd;
+      }
+
+      .fn-item input {
+        width:65px;
+        padding:8px;
+        margin:8px;
+      }
+
+      .fn-remove {
+        padding:7px 10px;
+        background:#eee;
+        border:0;
+        border-radius:4px;
+        cursor:pointer;
+      }
+
+      .fn-cart-box input,
+      .fn-cart-box textarea,
+      .fn-cart-box select {
+        display:block;
+        width:100%;
+        box-sizing:border-box;
+        padding:12px;
+        margin:7px 0 14px;
+        border:1px solid #ccc;
+        border-radius:5px;
+        font-size:14px;
+      }
+
+      .fn-checkout,
+      .fn-submit {
+        width:100%;
+        padding:14px;
+        margin-top:12px;
+        background:#c9a45c;
+        color:#111;
+        border:0;
+        border-radius:5px;
+        font-weight:bold;
+        cursor:pointer;
+      }
+
+      .fn-note {
+        font-size:13px;
+        line-height:1.6;
+        color:#555;
+      }
+    `;
+
+    document.head.appendChild(style);
+
+    const button = document.createElement("button");
+    button.id = "fn-cart-button";
+    button.type = "button";
+    button.innerHTML =
+      'MY CART (<span id="fn-count">0</span>)';
+
+    document.body.appendChild(button);
+
+    const overlay = document.createElement("div");
+    overlay.id = "fn-cart-overlay";
+
+    overlay.innerHTML = `
+      <div class="fn-cart-box">
+        <button class="fn-close" type="button">×</button>
+        <div id="fn-cart-content"></div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    button.addEventListener("click", showCart);
+
+    overlay.querySelector(".fn-close").addEventListener(
+      "click",
+      closeCart
+    );
+
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) closeCart();
+    });
+
+    updateCount();
+  }
+
+  function openCart() {
+    const overlay = document.getElementById(
+      "fn-cart-overlay"
+    );
+
+    if (overlay) overlay.style.display = "flex";
+  }
+
+  function closeCart() {
+    const overlay = document.getElementById(
+      "fn-cart-overlay"
+    );
+
+    if (overlay) overlay.style.display = "none";
+  }
+
+  function updateCount() {
+    const count = document.getElementById("fn-count");
+
+    if (!count) return;
+
+    count.textContent = cart.reduce(function (sum, item) {
+      return sum + item.qty;
+    }, 0);
+  }
+
+  function addToCart(name, price) {
+    const existing = cart.find(function (item) {
+      return item.name === name;
+    });
+
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        name: name,
+        price: price,
+        qty: 1
+      });
+    }
+
+    saveCart();
+    updateCount();
     showCart();
-    windowBox.style.display = "flex";
   }
 
   function showCart() {
-    if (!cart.length) {
-      content.innerHTML = "<h2>Your cart is empty</h2>";
+    const content = document.getElementById(
+      "fn-cart-content"
+    );
+
+    if (!content) return;
+
+    if (cart.length === 0) {
+      content.innerHTML = `
+        <h2>Your Shopping Cart</h2>
+        <p>Your cart is currently empty.</p>
+        <p>Add your favourite perfumes to get started.</p>
+      `;
+
+      openCart();
       return;
     }
 
-    const total = cart.reduce((s,p) => s + p.price*p.qty, 0);
+    const total = cart.reduce(function (sum, item) {
+      return sum + item.price * item.qty;
+    }, 0);
 
-    content.innerHTML = `
-      <h2>Your Shopping Cart</h2>
-      ${cart.map((p,i) => `
+    let html = "<h2>Your Shopping Cart</h2>";
+
+    cart.forEach(function (item, index) {
+      html += `
         <div class="fn-item">
-          <strong>${escapeText(p.name)}</strong><br>
-          ${money(p.price)} each<br>
-          Quantity:
-          <input type="number" min="1" value="${p.qty}"
-            data-quantity="${i}">
-          <button type="button" data-remove="${i}">Remove</button>
+          <strong>${escapeText(item.name)}</strong>
+          <p>${money(item.price)} each</p>
+          <label>Quantity:</label>
+          <input
+            type="number"
+            min="1"
+            value="${item.qty}"
+            data-quantity="${index}"
+          >
+          <button
+            type="button"
+            class="fn-remove"
+            data-remove="${index}"
+          >
+            Remove
+          </button>
         </div>
-      `).join("")}
+      `;
+    });
+
+    html += `
       <h3>Total: ${money(total)}</h3>
-      <button class="fn-submit" id="fn-next" type="button">
+      <button
+        type="button"
+        class="fn-checkout"
+        id="fn-proceed"
+      >
         PROCEED TO CHECKOUT
       </button>
     `;
 
-    content.querySelectorAll("[data-quantity]").forEach(el => {
-      el.addEventListener("change", () => {
-        cart[Number(el.dataset.quantity)].qty =
-          Math.max(1,parseInt(el.value)||1);
-        save(); showCart(); count();
-      });
-    });
+    content.innerHTML = html;
 
-    content.querySelectorAll("[data-remove]").forEach(el => {
-      el.addEventListener("click", () => {
-        cart.splice(Number(el.dataset.remove),1);
-        save(); showCart(); count();
-      });
-    });
+    content.querySelectorAll("[data-quantity]").forEach(
+      function (input) {
+        input.addEventListener("change", function () {
+          const index = Number(input.dataset.quantity);
+          const quantity = parseInt(input.value, 10);
 
-    content.querySelector("#fn-next").onclick = checkout;
+          if (cart[index]) {
+            cart[index].qty = Math.max(1, quantity || 1);
+            saveCart();
+            updateCount();
+            showCart();
+          }
+        });
+      }
+    );
+
+    content.querySelectorAll("[data-remove]").forEach(
+      function (button) {
+        button.addEventListener("click", function () {
+          const index = Number(button.dataset.remove);
+
+          cart.splice(index, 1);
+          saveCart();
+          updateCount();
+          showCart();
+        });
+      }
+    );
+
+    content.querySelector("#fn-proceed").addEventListener(
+      "click",
+      checkout
+    );
+
+    openCart();
   }
 
   function checkout() {
+    const content = document.getElementById(
+      "fn-cart-content"
+    );
+
+    if (!content || cart.length === 0) return;
+
+    let options = PAYMENT_METHODS.map(function (method) {
+      return `<option value="${escapeText(method)}">${escapeText(method)}</option>`;
+    }).join("");
+
     content.innerHTML = `
       <h2>Customer Checkout</h2>
-      <p>Please enter your delivery details.</p>
-      <form id="fn-form">
+      <p>Please provide your delivery details.</p>
+
+      <form id="fn-order-form">
         <label>Full name</label>
         <input name="name" required>
+
         <label>Phone number</label>
-        <input name="phone" required>
+        <input name="phone" type="tel" required>
+
         <label>Delivery address</label>
-        <textarea name="address" required></textarea>
+        <textarea name="address" rows="3" required></textarea>
+
         <label>Preferred payment method</label>
         <select name="payment" required>
           <option value="">Choose payment method</option>
-          ${PAYMENT_METHODS.map(p =>
-            `<option>${p}</option>`).join("")}
+          ${options}
         </select>
-        <p style="font-size:13px">
-          For payment instructions, contact our sales team through
-          WhatsApp or email after placing your order.
+
+        <p class="fn-note">
+          For payment instructions, contact our sales team
+          through WhatsApp or email after placing your order.
         </p>
+
         <button class="fn-submit" type="submit">
-          SUBMIT ORDER ON WHATSAPP
+          SUBMIT ORDER
         </button>
       </form>
     `;
 
-    document.getElementById("fn-form").onsubmit = e => {
-  e.preventDefault();
-  const form = e.target;
-  if (!form.reportValidity()) return;
-
-  const f = new FormData(form);
-  const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);
-  const items = cart.map(p =>
-    p.name + " x " + p.qty + " = " + money(p.price * p.qty)
-  ).join("\n");
-
-  const message =
-    items + "\n\nTOTAL: " + money(total) +
-    "\n\nCustomer: " + f.get("name") +
-    "\nPhone: " + f.get("phone") +
-    "\nAddress: " + f.get("address") +
-    "\nPayment: " + f.get("payment") +
-    "\n\nPlease confirm my order and send payment instructions.";
-
-  const submission = new FormData();
-  submission.append("customer_name", f.get("name"));
-  submission.append("phone_number", f.get("phone"));
-  submission.append("delivery_address", f.get("address"));
-  submission.append("preferred_payment_method", f.get("payment"));
-  submission.append("order_items", items);
-  submission.append("order_total", money(total));
-  submission.append("_subject", "New Fragrance Net website order");
-
-  window.open(
-    "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message),
-    "_blank"
-  );
-
-  fetch("https://formsubmit.app/f/4xjkqke7ft", {
-    method: "POST",
-    headers: { "Accept": "application/json" },
-    body: submission
-  })
-  .then(response => {
-    if (!response.ok) throw new Error("Submission failed");
-    alert("Order details submitted. Please send the WhatsApp message too.");
-  })
-  .catch(() => {
-    alert("Please complete your order by sending the WhatsApp message.");
-  });
-};
-
+    document.getElementById("fn-order-form").addEventListener(
+      "submit",
+      submitOrder
+    );
   }
-  function escapeText(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-  function addButtons() {
-    document.querySelectorAll("article.card").forEach(card => {
-      if (card.querySelector(".fn-add")) return;
 
-      const name = card.querySelector(".info h3")?.textContent.trim();
-      const retail = [...card.querySelectorAll(".prices > div")]
-        .find(d => d.querySelector("label")?.textContent.trim().toUpperCase()
-          === "RETAIL");
-      const price = parseFloat(
-        (retail?.querySelector("b")?.textContent || "")
-          .replace(/[^0-9.]/g,"")
+  function submitOrder(event) {
+    event.preventDefault();
+
+    const form = event.target;
+
+    if (!form.reportValidity()) return;
+
+    const details = new FormData(form);
+
+    const total = cart.reduce(function (sum, item) {
+      return sum + item.price * item.qty;
+    }, 0);
+
+    const items = cart.map(function (item) {
+      return (
+        item.name +
+        " x " +
+        item.qty +
+        " = " +
+        money(item.price * item.qty)
       );
+    }).join("\n");
 
-      if (!name || !price) return;
+    const message =
+      "FRAGRANCE NET WEBSITE ORDER\n\n" +
+      items +
+      "\n\nTOTAL: " + money(total) +
+      "\n\nCustomer: " + details.get("name") +
+      "\nPhone: " + details.get("phone") +
+      "\nAddress: " + details.get("address") +
+      "\nPayment: " + details.get("payment") +
+      "\n\nPlease confirm my order and send payment instructions.";
 
-      const button = document.createElement("button");
-      button.className = "fn-add";
-      button.type = "button";
-      button.textContent = "ADD TO CART";
-      button.onclick = () => add(name,price);
-      card.querySelector(".info").appendChild(button);
-    });
+    const submission = new FormData();
+
+    submission.append("customer_name", details.get("name"));
+    submission.append("phone_number", details.get("phone"));
+    submission.append("delivery_address", details.get("address"));
+    submission.append("preferred_payment_method", details.get("payment"));
+    submission.append("order_items", items);
+    submission.append("order_total", money(total));
+    submission.append("_subject", "New Fragrance Net website order");
+
+    const whatsappURL =
+      "https://wa.me/" +
+      WHATSAPP +
+      "?text=" +
+      encodeURIComponent(message);
+
+    window.open(whatsappURL, "_blank");
+
+    fetch(ORDER_FORM, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json"
+      },
+      body: submission
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Order notification failed");
+        }
+
+        alert(
+          "Your order details were submitted. " +
+          "Please also send the WhatsApp message."
+        );
+      })
+      .catch(function () {
+        alert(
+          "Please make sure you send your order through WhatsApp."
+        );
+      });
   }
 
-  open.onclick = () => {
-    showCart();
-    windowBox.style.display = "flex";
-  };
+  function addButtons() {
+    document.querySelectorAll("article.card").forEach(
+      function (card) {
+        if (card.querySelector(".fn-add")) return;
 
-  windowBox.querySelector(".fn-close").onclick = () => {
-    windowBox.style.display = "none";
-  };
+        const nameElement = card.querySelector(".info h3");
 
-  new MutationObserver(addButtons).observe(
-    document.body,{childList:true,subtree:true}
-  );
+        if (!nameElement) return;
 
-  addButtons();
-  count();
+        const name = nameElement.textContent.trim();
+
+        const retail = Array.from(
+          card.querySelectorAll(".prices > div")
+        ).find(function (element) {
+          const label = element.querySelector("label");
+
+          return label &&
+            label.textContent.trim().toUpperCase() === "RETAIL";
+        });
+
+        if (!retail) return;
+
+        const priceElement = retail.querySelector("b");
+
+        if (!priceElement) return;
+
+        const price = parseFloat(
+          priceElement.textContent.replace(/[^0-9.]/g, "")
+        );
+
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          return;
+        }
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "fn-add";
+        button.textContent = "ADD TO CART";
+
+        button.addEventListener("click", function () {
+          addToCart(name, price);
+        });
+
+        const info = card.querySelector(".info");
+
+        if (info) info.appendChild(button);
+      }
+    );
+  }
+
+  function initialize() {
+    try {
+      createCart();
+      addButtons();
+
+      const observer = new MutationObserver(function () {
+        addButtons();
+      });
+
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+
+      updateCount();
+
+    } catch (error) {
+      console.error("Fragrance Net cart error:", error);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialize);
+  } else {
+    initialize();
+  }
+
 })();
