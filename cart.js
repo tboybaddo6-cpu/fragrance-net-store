@@ -154,6 +154,7 @@
     p.name + " x " + p.qty + " = " + money(p.price * p.qty)
   ).join("\n");
 
+  const message =
     "NEW FRAGRANCE NET ORDER\n\n" +
     items + "\n\nTOTAL: " + money(total) +
     "\n\nCustomer: " + f.get("name") +
@@ -170,41 +171,25 @@
   submission.append("order_items", items);
   submission.append("order_total", money(total));
   submission.append("_subject", "New Fragrance Net website order");
-  submission.append("_gotcha", "");
 
   window.open(
     "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message),
     "_blank"
   );
 
-  const button = form.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "SENDING ORDER DETAILS...";
-
   fetch("https://formsubmit.app/f/4xjkqke7ft", {
     method: "POST",
     headers: { "Accept": "application/json" },
     body: submission
   })
-  .then(async response => {
-    const data = await response.json();
-    if (!response.ok || !data.ok) {
-      throw new Error(data.error?.message || "Submission failed");
-    }
-    const status = document.createElement("p");
-    status.style.cssText = "color:green;font-weight:bold";
-    status.textContent = "Order details submitted! Please send the WhatsApp message to complete your order.";
-    form.appendChild(status);
-    button.textContent = "ORDER DETAILS SUBMITTED";
+  .then(response => {
+    if (!response.ok) throw new Error("Submission failed");
+    alert("Order details submitted. Please send the WhatsApp message too.");
   })
-  .catch(error => {
-    const status = document.createElement("p");
-    status.style.cssText = "color:#b00020;font-weight:bold";
-    status.textContent = "Email notification could not be confirmed. Please send your WhatsApp order message. " + error.message;
-    form.appendChild(status);
-    button.disabled = false;
-    button.textContent = "TRY AGAIN";
+  .catch(() => {
+    alert("Please complete your order by sending the WhatsApp message.");
   });
+};
 
         "NEW FRAGRANCE NET ORDER\n\n" +
         items + "\n\nTOTAL: " + money(total) +
