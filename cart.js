@@ -205,13 +205,7 @@
       );
     };
   }
-
-  function escapeText(value) {
-    return String(value).replace(/[&<>"']/g,
-      c => ({"&":"&amp;","<":"&lt;",">":"&gt;",
-             '"':"&quot;","'":"&#39;"}[c]));
-  }
-
+  
   function addButtons() {
     document.querySelectorAll("article.card").forEach(card => {
       if (card.querySelector(".fn-add")) return;
