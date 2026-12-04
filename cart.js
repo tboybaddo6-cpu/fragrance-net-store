@@ -206,9 +206,6 @@
     button.disabled = false;
     button.textContent = "TRY AGAIN";
   });
-};
-      ).join("\n");
-
       const message =
         "NEW FRAGRANCE NET ORDER\n\n" +
         items + "\n\nTOTAL: " + money(total) +
@@ -217,7 +214,7 @@
         "\nAddress: " + f.get("address") +
         "\nPayment: " + f.get("payment") +
         "\n\nPlease confirm my order and send payment instructions.";
-
+        
       window.open(
         "https://wa.me/" + WHATSAPP +
         "?text=" + encodeURIComponent(message),
