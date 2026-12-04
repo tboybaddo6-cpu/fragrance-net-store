@@ -154,7 +154,6 @@
     p.name + " x " + p.qty + " = " + money(p.price * p.qty)
   ).join("\n");
 
-  const message =
     "NEW FRAGRANCE NET ORDER\n\n" +
     items + "\n\nTOTAL: " + money(total) +
     "\n\nCustomer: " + f.get("name") +
@@ -206,7 +205,7 @@
     button.disabled = false;
     button.textContent = "TRY AGAIN";
   });
-      const message =
+
         "NEW FRAGRANCE NET ORDER\n\n" +
         items + "\n\nTOTAL: " + money(total) +
         "\n\nCustomer: " + f.get("name") +
