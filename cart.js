@@ -191,7 +191,15 @@
 };
 
   }
-  
+  function escapeText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
   function addButtons() {
     document.querySelectorAll("article.card").forEach(card => {
       if (card.querySelector(".fn-add")) return;
