@@ -155,7 +155,6 @@
   ).join("\n");
 
   const message =
-    "NEW FRAGRANCE NET ORDER\n\n" +
     items + "\n\nTOTAL: " + money(total) +
     "\n\nCustomer: " + f.get("name") +
     "\nPhone: " + f.get("phone") +
