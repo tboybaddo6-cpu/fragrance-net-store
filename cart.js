@@ -318,10 +318,13 @@
     if (cart.length === 0) {
       content.innerHTML = `
         <h2>Your Shopping Cart</h2>
+        <button type="button" class="fn-remove" id="fn-track-order">TRACK AN ORDER</button>
         <p>Your cart is currently empty.</p>
         <p>Add your favourite perfumes to get started.</p>
       `;
 
+      const trackButton = content.querySelector("#fn-track-order");
+      if (trackButton) trackButton.addEventListener("click", showTrackingForm);
       openCart();
       return;
     }
@@ -330,7 +333,7 @@
       return sum + item.price * item.qty;
     }, 0);
 
-    let html = "<h2>Your Shopping Cart</h2>";
+    let html = '<h2>Your Shopping Cart</h2><button type="button" class="fn-remove" id="fn-track-order">TRACK AN ORDER</button>';
 
     cart.forEach(function (item, index) {
       html += `
@@ -401,6 +404,8 @@
       "click",
       checkout
     );
+    const trackButton = content.querySelector("#fn-track-order");
+    if (trackButton) trackButton.addEventListener("click", showTrackingForm);
     openCart();
   }
 
