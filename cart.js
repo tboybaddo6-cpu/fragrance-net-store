@@ -481,21 +481,27 @@
     const total = cart.reduce(function (sum, item) {
       return sum + item.price * item.qty;
     }, 0);
+    const newline = String.fromCharCode(10);
     const items = cart.map(function (item) {
       return item.name + " x " + item.qty + " = " + money(item.price * item.qty);
-    }).join("\n");
+    }).join(newline);
 
-    const message =
-      "FRAGRANCE NET WEBSITE ORDER\n\n" +
-      items +
-      "\n\nTOTAL: " + money(total) +
-      "\n\nOrder reference: " + orderReference +
-      "\nCustomer: " + details.get("name") +
-      "\nEmail: " + details.get("email") +
-      "\nPhone: " + details.get("phone") +
-      "\nAddress: " + details.get("address") +
-      "\nPayment: " + details.get("payment") +
-      "\n\nPlease confirm my order and send payment instructions.";
+    const message = [
+      "FRAGRANCE NET WEBSITE ORDER",
+      "",
+      items,
+      "",
+      "TOTAL: " + money(total),
+      "",
+      "Order reference: " + orderReference,
+      "Customer: " + details.get("name"),
+      "Email: " + details.get("email"),
+      "Phone: " + details.get("phone"),
+      "Address: " + details.get("address"),
+      "Payment: " + details.get("payment"),
+      "",
+      "Please confirm my order and send payment instructions."
+    ].join(newline);
 
     try {
       localStorage.setItem("fnLastOrderReference", orderReference);
