@@ -104,8 +104,8 @@
         display:none;
         position:fixed;
         inset:0;
-        z-index:999999;
-        background:rgba(0,0,0,.8);
+        z-index:2147483646;
+        background:rgba(0,0,0,.82);
         align-items:center;
         justify-content:center;
         padding:14px;
@@ -200,6 +200,7 @@
     button.type = "button";
     button.innerHTML = 'MY CART (<span id="fn-count">0</span>)';
     button.style.cssText += ";position:fixed!important;right:16px!important;bottom:24px!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
+    button.setAttribute("aria-label", "Open shopping cart");
 
     let overlay = document.getElementById("fn-cart-overlay");
     if (!overlay) {
@@ -230,14 +231,23 @@
       });
     }
 
-    // Capture the tap early so theme scripts cannot swallow the MY CART click.
-    if (!button.dataset.fnBound) {
-      button.dataset.fnBound = "1";
-      button.addEventListener("click", function (event) {
+    // Bind both the native click and a delegated fallback for mobile browsers.
+    const handleCartOpen = function (event) {
+      if (event) {
         event.preventDefault();
-        event.stopImmediatePropagation();
-        showCart();
-        openCart();
+        event.stopPropagation();
+      }
+      showCart();
+      openCart();
+    };
+    button.onclick = handleCartOpen;
+    if (!document.documentElement.dataset.fnCartDelegate) {
+      document.documentElement.dataset.fnCartDelegate = "1";
+      document.addEventListener("click", function (event) {
+        const target = event.target && event.target.closest
+          ? event.target.closest("#fn-cart-button")
+          : null;
+        if (target) handleCartOpen(event);
       }, true);
     }
 
