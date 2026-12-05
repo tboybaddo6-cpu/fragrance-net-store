@@ -457,6 +457,19 @@
     });
   }
 
+  function clearCompletedCart(channel) {
+    cart = [];
+    saveCart();
+    updateCount();
+
+    const content = document.getElementById("fn-cart-content");
+    if (content) {
+      content.innerHTML = channel === "whatsapp"
+        ? "<h2>Order ready in WhatsApp</h2><p>Your cart has been cleared. Please press Send in WhatsApp to place your order.</p>"
+        : "<h2>Thank you for your order!</h2><p>Your order has been submitted by email and your cart is now empty.</p>";
+    }
+  }
+
   function submitOrder(form, channel) {
     if (!form || !form.reportValidity() || cart.length === 0) return;
 
@@ -489,7 +502,8 @@
     if (channel === "whatsapp") {
       const whatsappURL = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message);
       window.open(whatsappURL, "_blank");
-      alert("Your order is ready in WhatsApp. Please press Send in WhatsApp to complete your order.");
+      clearCompletedCart("whatsapp");
+      alert("Your cart has been cleared. Please press Send in WhatsApp to complete your order.");
       return;
     }
 
@@ -518,7 +532,8 @@
       body: submission
     }).then(function (response) {
       if (!response.ok) throw new Error("Email order submission failed");
-      alert("Your order has been submitted to Fragrance Net by email. Our team will contact you shortly.");
+      clearCompletedCart("email");
+      alert("Your order has been submitted to Fragrance Net by email. Your cart is now empty. Our team will contact you shortly.");
     }).catch(function () {
       if (emailButton) {
         emailButton.disabled = false;
