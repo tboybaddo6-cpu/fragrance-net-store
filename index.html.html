@@ -163,6 +163,23 @@ footer{text-align:center;padding:25px;border-top:1px solid #40331f;color:#888;fo
  }
 }
 
+
+/* Extend the perfume hero image farther across the left side */
+.page-view#home .hero{
+ background-color:#351c27!important;
+ background-image:linear-gradient(90deg,rgba(53,28,39,.62) 0%,rgba(53,28,39,.55) 42%,rgba(53,28,39,.28) 100%),url('https://framerusercontent.com/images/3A2LUrBYMBasYiWbZkKlY2ZKBI.png')!important;
+ background-position:center,center!important;
+ background-size:cover,auto 112%!important;
+ background-repeat:no-repeat,no-repeat!important;
+}
+@media(max-width:700px){
+ .page-view#home .hero{
+  background-image:linear-gradient(90deg,rgba(53,28,39,.66) 0%,rgba(53,28,39,.55) 48%,rgba(53,28,39,.30) 100%),url('https://framerusercontent.com/images/3A2LUrBYMBasYiWbZkKlY2ZKBI.png')!important;
+  background-position:center,center!important;
+  background-size:cover,auto 112%!important;
+ }
+}
+
 </style></head><body>
 <header class="top"><a class="logo" href="#home" data-page="home">FRAGRANCE NET</a><nav class="nav" aria-label="Main navigation"><a href="#home" data-page="home" aria-current="page">Home</a><a href="#shop" data-page="shop">Catalog</a><a href="#ordering" data-page="ordering">Ordering Info</a><a href="#about" data-page="about">About</a><a href="#contact" data-page="contact">Contact</a></nav></header>
 <main>
@@ -241,5 +258,5 @@ s1.setAttribute('crossorigin','*');
 s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
-<script src="./cart.js?v=20261205-12"></script>
+<script src="./cart.js?v=20261205-13"></script>
 </body></html>
