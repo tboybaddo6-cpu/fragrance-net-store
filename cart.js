@@ -62,11 +62,11 @@
   }
 
   function createCart() {
-    if (document.getElementById("fn-cart-button")) return;
+    if (!document.getElementById("fn-cart-style")) {
+      const style = document.createElement("style");
+      style.id = "fn-cart-style";
 
-    const style = document.createElement("style");
-
-    style.textContent = `
+      style.textContent = `
       #fn-cart-button {
         position:fixed;
         display:block;
@@ -188,18 +188,24 @@
       }
     `;
 
-    document.head.appendChild(style);
+      document.head.appendChild(style);
+    }
 
-    const button = document.createElement("button");
-    button.id = "fn-cart-button";
+    let button = document.getElementById("fn-cart-button");
+    if (!button) {
+      button = document.createElement("button");
+      button.id = "fn-cart-button";
     button.type = "button";
     button.innerHTML =
       'MY CART (<span id="fn-count">0</span>)';
 
-    document.body.appendChild(button);
+      document.body.appendChild(button);
+    }
 
-    const overlay = document.createElement("div");
-    overlay.id = "fn-cart-overlay";
+    let overlay = document.getElementById("fn-cart-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "fn-cart-overlay";
 
     overlay.innerHTML = `
       <div class="fn-cart-box">
@@ -208,23 +214,20 @@
       </div>
     `;
 
-    document.body.appendChild(overlay);
+      document.body.appendChild(overlay);
 
-    button.addEventListener("click", function (event) {
+      overlay.querySelector(".fn-close").addEventListener("click", closeCart);
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) closeCart();
+      });
+    }
+
+    button.onclick = function (event) {
       event.preventDefault();
       event.stopPropagation();
       showCart();
       openCart();
-    });
-
-    overlay.querySelector(".fn-close").addEventListener(
-      "click",
-      closeCart
-    );
-
-    overlay.addEventListener("click", function (event) {
-      if (event.target === overlay) closeCart();
-    });
+    };
 
     updateCount();
   }
@@ -277,6 +280,7 @@
     saveCart();
     updateCount();
     showCart();
+    openCart();
   }
 
   function showCart() {
@@ -375,11 +379,6 @@
       "click",
       checkout
     );
-    content.querySelector("#fn-track-open").addEventListener(
-      "click",
-      showTrackingForm
-    );
-
     openCart();
   }
 
