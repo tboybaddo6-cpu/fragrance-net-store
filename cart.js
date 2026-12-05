@@ -671,19 +671,36 @@
   function initialize() {
     try {
       createCart();
-      addButtons();
 
+      // Bind directly to catalogue buttons, including cards rendered after page load.
+      if (!document.documentElement.dataset.fnAddDelegate) {
+        document.documentElement.dataset.fnAddDelegate = "1";
+        document.addEventListener("click", function (event) {
+          const button = event.target && event.target.closest
+            ? event.target.closest(".fn-add")
+            : null;
+          if (!button) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const name = button.getAttribute("data-product-name") || "";
+          const price = Number(button.getAttribute("data-product-price"));
+          if (name && Number.isFinite(price) && price > 0) {
+            addToCart(name, price);
+            const original = button.textContent;
+            button.textContent = "ADDED ✓";
+            window.setTimeout(function () {
+              if (button.isConnected) button.textContent = original;
+            }, 1200);
+          }
+        }, true);
+      }
+
+      addButtons();
       const observer = new MutationObserver(function () {
         addButtons();
       });
-
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true
-      });
-
+      observer.observe(document.body, { childList: true, subtree: true });
       updateCount();
-
     } catch (error) {
       console.error("Fragrance Net cart error:", error);
     }
