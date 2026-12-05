@@ -69,6 +69,10 @@
     style.textContent = `
       #fn-cart-button {
         position:fixed;
+        display:block;
+        visibility:visible;
+        opacity:1;
+        pointer-events:auto;
         right:16px;
         bottom:100px;
         z-index:99998;
@@ -206,7 +210,12 @@
 
     document.body.appendChild(overlay);
 
-    button.addEventListener("click", showCart);
+    button.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      showCart();
+      openCart();
+    });
 
     overlay.querySelector(".fn-close").addEventListener(
       "click",
@@ -225,7 +234,11 @@
       "fn-cart-overlay"
     );
 
-    if (overlay) overlay.style.display = "flex";
+    if (overlay) {
+      overlay.style.display = "flex";
+      overlay.style.visibility = "visible";
+      overlay.style.pointerEvents = "auto";
+    }
   }
 
   function closeCart() {
@@ -271,7 +284,10 @@
       "fn-cart-content"
     );
 
-    if (!content) return;
+    if (!content) {
+      console.error("Fragrance Net cart panel is missing.");
+      return;
+    }
 
     if (cart.length === 0) {
       content.innerHTML = `
