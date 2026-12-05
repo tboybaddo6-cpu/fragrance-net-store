@@ -31,6 +31,42 @@
 .faq-grid p{color:#aaa;line-height:1.75;font-size:14px;margin:13px 0 0}
 footer{text-align:center;padding:25px;border-top:1px solid #40331f;color:#888;font-size:11px;line-height:1.8}.empty{grid-column:1/-1;text-align:center;padding:40px;color:#aaa}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.top{padding:14px}.logo{font-size:16px;letter-spacing:2px}.nav{gap:12px;flex-wrap:wrap;justify-content:flex-end}.nav a{font-size:10px}.hero{min-height:430px;background-position:center,right center;background-size:cover,auto 88%}.hero>div{max-width:75%}.section{padding:45px 13px}.tools{flex-wrap:wrap}.tools input{flex-basis:100%}.tools select{flex:1;max-width:none}.tools span{width:100%;text-align:right}.faq-grid{grid-template-columns:1fr}.home-highlights{grid-template-columns:1fr;gap:10px}.home-welcome{padding:42px 16px 52px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:180px}.info{padding:11px}.info h3{font-size:16px;min-height:40px}.prices b{font-size:14px}.order{font-size:9px}}@media(max-width:360px){.grid{grid-template-columns:1fr}.photo{height:225px}}
+
+/* Balanced homepage contrast and more compact hero */
+.hero{
+ min-height:460px;
+ padding:64px 6%;
+ background-color:#302a22;
+ background-image:linear-gradient(90deg,rgba(31,27,22,.96) 0%,rgba(38,32,25,.91) 43%,rgba(38,32,25,.48) 100%),url('https://framerusercontent.com/images/3A2LUrBYMBasYiWbZkKlY2ZKBI.png');
+ background-position:center,right center;
+ background-size:cover,auto 100%;
+ background-repeat:no-repeat;
+ border-bottom:1px solid #6f5935;
+}
+.hero>div{width:min(100%,510px);max-width:510px}
+.hero .kicker{color:#d2b575}
+.hero h1{font-size:clamp(36px,5.5vw,62px);color:#f4ead6;max-width:500px}
+.hero p{color:#eee5d7;max-width:460px;font-size:15px}
+.home-welcome{
+ max-width:100%;
+ background:linear-gradient(180deg,#302b24 0%,#29251f 100%);
+ color:#f1e9db;
+ padding:48px 20px 58px;
+}
+.home-welcome h2{color:#f0e2c6}
+.home-welcome>p{color:#ded4c4}
+.home-highlights{max-width:1000px;margin:30px auto 12px}
+.home-highlights>div{background:#393229;border-color:#66553a;box-shadow:0 7px 18px rgba(0,0,0,.14)}
+.home-highlights h3{color:#f0dfbd}
+.home-highlights p{color:#e0d7c9}
+.fragrance-ticker{background:#201b15;color:#e9d4a4}
+@media(max-width:700px){
+ .hero{min-height:370px;padding:44px 22px;background-position:center,right center;background-size:cover,auto 100%}
+ .hero>div{width:100%;max-width:100%}
+ .hero h1{font-size:clamp(34px,9vw,48px);max-width:100%}
+ .hero p{font-size:14px;max-width:100%}
+ .home-welcome{padding:38px 16px 46px}
+}
 </style></head><body>
 <header class="top"><a class="logo" href="#home" data-page="home">FRAGRANCE NET</a><nav class="nav" aria-label="Main navigation"><a href="#home" data-page="home" aria-current="page">Home</a><a href="#shop" data-page="shop">Catalog</a><a href="#ordering" data-page="ordering">Ordering Info</a><a href="#about" data-page="about">About</a><a href="#contact" data-page="contact">Contact</a></nav></header>
 <main>
