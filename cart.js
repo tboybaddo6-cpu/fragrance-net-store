@@ -497,7 +497,7 @@
     }, 0);
     const newline = String.fromCharCode(10);
     const items = cart.map(function (item) {
-      return item.name + " x " + item.qty + " = " + money(item.price * item.qty);
+      return item.name + " (" + (item.type || "Wholesale") + ") x " + item.qty + " = " + money(item.price * item.qty);
     }).join(newline);
 
     const message = [
