@@ -634,7 +634,7 @@
           const label = element.querySelector("label");
 
           return label &&
-            ["RETAIL", "PRICE"].includes(label.textContent.trim().toUpperCase());
+            ["RETAIL", "PRICE", "WHOLESALE PRICE"].includes(label.textContent.trim().toUpperCase());
         });
 
         if (!retail) return;
