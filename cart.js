@@ -405,29 +405,26 @@
   }
 
   function checkout() {
-    const content = document.getElementById(
-      "fn-cart-content"
-    );
-
+    const content = document.getElementById("fn-cart-content");
     if (!content || cart.length === 0) return;
 
-    let options = PAYMENT_METHODS.map(function (method) {
+    const options = PAYMENT_METHODS.map(function (method) {
       return `<option value="${escapeText(method)}">${escapeText(method)}</option>`;
     }).join("");
 
     content.innerHTML = `
       <h2>Customer Checkout</h2>
-      <p>Please provide your delivery details.</p>
+      <p>Please provide your delivery details, then choose how you want to submit your order.</p>
 
       <form id="fn-order-form">
         <label>Full name</label>
-        <input name="name" required>
+        <input name="name" autocomplete="name" required>
 
-        <label>Email address (for order updates)</label>
-        <input name="email" type="email" required>
+        <label>Email address</label>
+        <input name="email" type="email" autocomplete="email" required>
 
         <label>Phone number</label>
-        <input name="phone" type="tel" required>
+        <input name="phone" type="tel" autocomplete="tel" required>
 
         <label>Delivery address</label>
         <textarea name="address" rows="3" required></textarea>
@@ -439,60 +436,64 @@
         </select>
 
         <p class="fn-note">
-          For payment instructions, contact our sales team
-          through WhatsApp or email after placing your order.
+          Choose one option below to send your order directly to Fragrance Net.
         </p>
 
-        <button class="fn-submit" type="submit">
-          SUBMIT ORDER
+        <button class="fn-submit" type="button" id="fn-email-order">
+          SUBMIT ORDER VIA EMAIL
+        </button>
+        <button class="fn-checkout" type="button" id="fn-whatsapp-order">
+          SUBMIT ORDER VIA WHATSAPP
         </button>
       </form>
     `;
 
-    document.getElementById("fn-order-form").addEventListener(
-      "submit",
-      submitOrder
-    );
+    const form = document.getElementById("fn-order-form");
+    document.getElementById("fn-email-order").addEventListener("click", function () {
+      submitOrder(form, "email");
+    });
+    document.getElementById("fn-whatsapp-order").addEventListener("click", function () {
+      submitOrder(form, "whatsapp");
+    });
   }
 
-  function submitOrder(event) {
-    event.preventDefault();
-
-    const form = event.target;
-
-    if (!form.reportValidity()) return;
+  function submitOrder(form, channel) {
+    if (!form || !form.reportValidity() || cart.length === 0) return;
 
     const details = new FormData(form);
     const orderReference = "FN-" + Date.now().toString(36).toUpperCase();
-
     const total = cart.reduce(function (sum, item) {
       return sum + item.price * item.qty;
     }, 0);
-
     const items = cart.map(function (item) {
-      return (
-        item.name +
-        " x " +
-        item.qty +
-        " = " +
-        money(item.price * item.qty)
-      );
-    }).join("\n");
+      return item.name + " x " + item.qty + " = " + money(item.price * item.qty);
+    }).join("\\n");
 
     const message =
-      "FRAGRANCE NET WEBSITE ORDER\n\n" +
+      "FRAGRANCE NET WEBSITE ORDER\\n\\n" +
       items +
-      "\n\nTOTAL: " + money(total) +
-      "\n\nOrder reference: " + orderReference +
-      "\nCustomer: " + details.get("name") +
-      "\nEmail: " + details.get("email") +
-      "\nPhone: " + details.get("phone") +
-      "\nAddress: " + details.get("address") +
-      "\nPayment: " + details.get("payment") +
-      "\n\nPlease confirm my order and send payment instructions.";
+      "\\n\\nTOTAL: " + money(total) +
+      "\\n\\nOrder reference: " + orderReference +
+      "\\nCustomer: " + details.get("name") +
+      "\\nEmail: " + details.get("email") +
+      "\\nPhone: " + details.get("phone") +
+      "\\nAddress: " + details.get("address") +
+      "\\nPayment: " + details.get("payment") +
+      "\\n\\nPlease confirm my order and send payment instructions.";
+
+    try {
+      localStorage.setItem("fnLastOrderReference", orderReference);
+      localStorage.setItem("fnLastOrderEmail", String(details.get("email") || ""));
+    } catch (error) {}
+
+    if (channel === "whatsapp") {
+      const whatsappURL = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message);
+      window.open(whatsappURL, "_blank");
+      alert("Your order is ready in WhatsApp. Please press Send in WhatsApp to complete your order.");
+      return;
+    }
 
     const submission = new FormData();
-
     submission.append("order_reference", orderReference);
     submission.append("customer_name", details.get("name"));
     submission.append("customer_email", details.get("email"));
@@ -501,43 +502,30 @@
     submission.append("preferred_payment_method", details.get("payment"));
     submission.append("order_items", items);
     submission.append("order_total", money(total));
+    submission.append("order_message", message);
     submission.append("_subject", "New Fragrance Net website order - " + orderReference);
+    submission.append("_replyto", details.get("email"));
 
-    const whatsappURL =
-      "https://wa.me/" +
-      WHATSAPP +
-      "?text=" +
-      encodeURIComponent(message);
-
-    window.open(whatsappURL, "_blank");
-
-    try {
-      localStorage.setItem("fnLastOrderReference", orderReference);
-      localStorage.setItem("fnLastOrderEmail", String(details.get("email") || ""));
-    } catch (error) {}
+    const emailButton = document.getElementById("fn-email-order");
+    if (emailButton) {
+      emailButton.disabled = true;
+      emailButton.textContent = "SENDING ORDER...";
+    }
 
     fetch(ORDER_FORM, {
       method: "POST",
-      headers: {
-        "Accept": "application/json"
-      },
+      headers: { "Accept": "application/json" },
       body: submission
-    })
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error("Order notification failed");
-        }
-
-        alert(
-          "Your order details were submitted. " +
-          "Please also send the WhatsApp message."
-        );
-      })
-      .catch(function () {
-        alert(
-          "Please make sure you send your order through WhatsApp."
-        );
-      });
+    }).then(function (response) {
+      if (!response.ok) throw new Error("Email order submission failed");
+      alert("Your order has been submitted to Fragrance Net by email. Our team will contact you shortly.");
+    }).catch(function () {
+      if (emailButton) {
+        emailButton.disabled = false;
+        emailButton.textContent = "SUBMIT ORDER VIA EMAIL";
+      }
+      alert("We couldn't submit your order by email right now. Please try the WhatsApp option instead.");
+    });
   }
 
 
