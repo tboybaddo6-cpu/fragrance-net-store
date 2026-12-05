@@ -199,7 +199,7 @@
     }
     button.type = "button";
     button.innerHTML = 'MY CART (<span id="fn-count">0</span>)';
-    button.style.cssText += ";position:fixed!important;right:16px!important;bottom:24px!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
+    button.style.cssText += ";position:fixed!important;right:16px!important;bottom:100px!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
     button.setAttribute("aria-label", "Open shopping cart");
 
     let overlay = document.getElementById("fn-cart-overlay");
