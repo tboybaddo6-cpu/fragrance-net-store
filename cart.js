@@ -142,11 +142,46 @@
         border-bottom:1px solid #ddd;
       }
 
-      .fn-item input {
-        width:65px;
-        padding:8px;
-        margin:8px;
+      .fn-quantity-control {
+        display:inline-flex;
+        align-items:center;
+        gap:0;
+        margin:8px 10px 8px 8px;
+        border:1px solid #d6c8b8;
+        border-radius:6px;
+        overflow:hidden;
+        vertical-align:middle;
+        background:#fff;
       }
+      .fn-quantity-control button {
+        width:38px;
+        height:38px;
+        border:0;
+        background:#f1e8de;
+        color:#351c27;
+        font-size:22px;
+        font-weight:bold;
+        cursor:pointer;
+        touch-action:manipulation;
+      }
+      .fn-quantity-control button:active { background:#dfcfbd; }
+      .fn-quantity-control input {
+        width:48px!important;
+        height:38px;
+        box-sizing:border-box;
+        border:0!important;
+        border-left:1px solid #e5dbd1!important;
+        border-right:1px solid #e5dbd1!important;
+        border-radius:0!important;
+        margin:0!important;
+        padding:4px!important;
+        text-align:center;
+        font-weight:bold;
+        font-size:15px;
+      }
+      .fn-quantity-control input::-webkit-inner-spin-button,
+      .fn-quantity-control input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+      .fn-quantity-control input { -moz-appearance:textfield; }
 
       .fn-remove {
         padding:7px 10px;
@@ -357,12 +392,19 @@
           <strong>${escapeText(item.name)}</strong> <span>(${escapeText(item.type || "Wholesale")})</span>
           <p>${money(item.price)} each</p>
           <label>Quantity:</label>
-          <input
-            type="number"
-            min="${item.moq || 1}"
-            value="${item.qty}"
-            data-quantity="${index}"
-          >
+          <div class="fn-quantity-control" aria-label="Adjust quantity">
+            <button type="button" data-quantity-minus="${index}" aria-label="Decrease quantity">−</button>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="${item.moq || 1}"
+              step="1"
+              value="${item.qty}"
+              data-quantity="${index}"
+              aria-label="Item quantity"
+            >
+            <button type="button" data-quantity-plus="${index}" aria-label="Increase quantity">+</button>
+          </div>
           <button
             type="button"
             class="fn-remove"
@@ -403,6 +445,28 @@
         });
       }
     );
+
+    function changeItemQuantity(index, change) {
+      if (!cart[index]) return;
+      const minimum = Math.max(1, Number(cart[index].moq) || 1);
+      const current = Math.max(minimum, parseInt(cart[index].qty, 10) || minimum);
+      cart[index].qty = Math.max(minimum, current + change);
+      saveCart();
+      updateCount();
+      showCart();
+    }
+
+    content.querySelectorAll("[data-quantity-minus]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        changeItemQuantity(Number(button.dataset.quantityMinus), -1);
+      });
+    });
+
+    content.querySelectorAll("[data-quantity-plus]").forEach(function(button) {
+      button.addEventListener("click", function() {
+        changeItemQuantity(Number(button.dataset.quantityPlus), 1);
+      });
+    });
 
     content.querySelectorAll("[data-remove]").forEach(
       function (button) {
