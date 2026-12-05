@@ -359,6 +359,10 @@
       "click",
       checkout
     );
+    content.querySelector("#fn-track-open").addEventListener(
+      "click",
+      showTrackingForm
+    );
 
     openCart();
   }
@@ -381,6 +385,9 @@
       <form id="fn-order-form">
         <label>Full name</label>
         <input name="name" required>
+
+        <label>Email address (for order updates)</label>
+        <input name="email" type="email" required>
 
         <label>Phone number</label>
         <input name="phone" type="tel" required>
@@ -419,6 +426,7 @@
     if (!form.reportValidity()) return;
 
     const details = new FormData(form);
+    const orderReference = "FN-" + Date.now().toString(36).toUpperCase();
 
     const total = cart.reduce(function (sum, item) {
       return sum + item.price * item.qty;
@@ -438,7 +446,9 @@
       "FRAGRANCE NET WEBSITE ORDER\n\n" +
       items +
       "\n\nTOTAL: " + money(total) +
-      "\n\nCustomer: " + details.get("name") +
+      "\n\nOrder reference: " + orderReference +
+      "\nCustomer: " + details.get("name") +
+      "\nEmail: " + details.get("email") +
       "\nPhone: " + details.get("phone") +
       "\nAddress: " + details.get("address") +
       "\nPayment: " + details.get("payment") +
@@ -446,13 +456,15 @@
 
     const submission = new FormData();
 
+    submission.append("order_reference", orderReference);
     submission.append("customer_name", details.get("name"));
+    submission.append("customer_email", details.get("email"));
     submission.append("phone_number", details.get("phone"));
     submission.append("delivery_address", details.get("address"));
     submission.append("preferred_payment_method", details.get("payment"));
     submission.append("order_items", items);
     submission.append("order_total", money(total));
-    submission.append("_subject", "New Fragrance Net website order");
+    submission.append("_subject", "New Fragrance Net website order - " + orderReference);
 
     const whatsappURL =
       "https://wa.me/" +
@@ -461,6 +473,11 @@
       encodeURIComponent(message);
 
     window.open(whatsappURL, "_blank");
+
+    try {
+      localStorage.setItem("fnLastOrderReference", orderReference);
+      localStorage.setItem("fnLastOrderEmail", String(details.get("email") || ""));
+    } catch (error) {}
 
     fetch(ORDER_FORM, {
       method: "POST",
@@ -484,6 +501,65 @@
           "Please make sure you send your order through WhatsApp."
         );
       });
+  }
+
+
+  function showTrackingForm() {
+    const content = document.getElementById("fn-cart-content");
+    if (!content) return;
+    let savedReference = "";
+    let savedEmail = "";
+    try {
+      savedReference = localStorage.getItem("fnLastOrderReference") || "";
+      savedEmail = localStorage.getItem("fnLastOrderEmail") || "";
+    } catch (error) {}
+
+    content.innerHTML = `
+      <h2>Track Your Order</h2>
+      <p class="fn-note">Enter the order reference and email address used at checkout. Our team will confirm your latest order status.</p>
+      <form id="fn-track-form">
+        <label>Order reference</label>
+        <input name="order_reference" value="${escapeText(savedReference)}" placeholder="e.g. FN-ABC123" required>
+        <label>Checkout email address</label>
+        <input name="customer_email" type="email" value="${escapeText(savedEmail)}" placeholder="you@example.com" required>
+        <button class="fn-submit" type="submit">REQUEST UPDATE BY EMAIL</button>
+        <button class="fn-checkout" type="button" id="fn-track-whatsapp">REQUEST UPDATE ON WHATSAPP</button>
+      </form>
+    `;
+
+    const trackForm = document.getElementById("fn-track-form");
+    trackForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+      if (!trackForm.reportValidity()) return;
+      const data = new FormData(trackForm);
+      const ref = String(data.get("order_reference") || "").trim();
+      const email = String(data.get("customer_email") || "").trim();
+      const request = new FormData();
+      request.append("order_reference", ref);
+      request.append("customer_email", email);
+      request.append("_subject", "Order status update request - " + ref);
+      request.append("request_type", "Customer requested an order status update by email.");
+      fetch(ORDER_FORM, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: request
+      }).then(function(response) {
+        if (!response.ok) throw new Error("Request could not be sent");
+        alert("Your update request has been sent. Our team will reply to your checkout email.");
+        trackForm.reset();
+      }).catch(function() {
+        alert("We couldn't send the email request right now. Please use the WhatsApp option.");
+      });
+    });
+
+    document.getElementById("fn-track-whatsapp").addEventListener("click", function() {
+      if (!trackForm.reportValidity()) return;
+      const data = new FormData(trackForm);
+      const ref = String(data.get("order_reference") || "").trim();
+      const email = String(data.get("customer_email") || "").trim();
+      const message = "Hello Fragrance Net, I would like an update on my order.\\nOrder reference: " + ref + "\\nCheckout email: " + email;
+      window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message), "_blank");
+    });
   }
 
   function addButtons() {
