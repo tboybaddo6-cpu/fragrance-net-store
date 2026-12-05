@@ -195,39 +195,51 @@
     if (!button) {
       button = document.createElement("button");
       button.id = "fn-cart-button";
-    button.type = "button";
-    button.innerHTML =
-      'MY CART (<span id="fn-count">0</span>)';
-
       document.body.appendChild(button);
     }
+    button.type = "button";
+    button.innerHTML = 'MY CART (<span id="fn-count">0</span>)';
+    button.style.cssText += ";position:fixed!important;right:16px!important;bottom:24px!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
 
     let overlay = document.getElementById("fn-cart-overlay");
     if (!overlay) {
       overlay = document.createElement("div");
       overlay.id = "fn-cart-overlay";
-
-    overlay.innerHTML = `
-      <div class="fn-cart-box">
-        <button class="fn-close" type="button">×</button>
-        <div id="fn-cart-content"></div>
-      </div>
-    `;
-
       document.body.appendChild(overlay);
-
-      overlay.querySelector(".fn-close").addEventListener("click", closeCart);
+    }
+    if (!overlay.querySelector("#fn-cart-content")) {
+      overlay.innerHTML = `
+        <div class="fn-cart-box">
+          <button class="fn-close" type="button" aria-label="Close cart">×</button>
+          <div id="fn-cart-content"></div>
+        </div>
+      `;
+    }
+    const closeButton = overlay.querySelector(".fn-close");
+    if (closeButton && !closeButton.dataset.fnBound) {
+      closeButton.dataset.fnBound = "1";
+      closeButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        closeCart();
+      });
+    }
+    if (!overlay.dataset.fnBound) {
+      overlay.dataset.fnBound = "1";
       overlay.addEventListener("click", function (event) {
         if (event.target === overlay) closeCart();
       });
     }
 
-    button.onclick = function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      showCart();
-      openCart();
-    };
+    // Capture the tap early so theme scripts cannot swallow the MY CART click.
+    if (!button.dataset.fnBound) {
+      button.dataset.fnBound = "1";
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showCart();
+        openCart();
+      }, true);
+    }
 
     updateCount();
   }
@@ -279,8 +291,7 @@
 
     saveCart();
     updateCount();
-    // Keep the customer on the product catalogue while they continue shopping.
-    // The cart opens only when they tap the MY CART button.
+    // Adding a product must never open the cart automatically.
   }
 
   function showCart() {
