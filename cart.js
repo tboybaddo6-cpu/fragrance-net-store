@@ -73,8 +73,9 @@
         visibility:visible;
         opacity:1;
         pointer-events:auto;
+        top:18px;
         right:16px;
-        bottom:100px;
+        bottom:auto;
         z-index:99998;
         background:#c9a45c;
         color:#111;
@@ -198,8 +199,8 @@
       document.body.appendChild(button);
     }
     button.type = "button";
-    button.innerHTML = 'MY CART (<span id="fn-count">0</span>)';
-    button.style.cssText += ";position:fixed!important;right:16px!important;bottom:100px!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
+    button.innerHTML = '🛒 <span id="fn-count">0</span>';
+    button.style.cssText += ";position:fixed!important;top:18px!important;right:16px!important;bottom:auto!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
     button.setAttribute("aria-label", "Open shopping cart");
 
     let overlay = document.getElementById("fn-cart-overlay");
