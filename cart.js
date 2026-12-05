@@ -279,8 +279,8 @@
 
     saveCart();
     updateCount();
-    showCart();
-    openCart();
+    // Keep the customer on the product catalogue while they continue shopping.
+    // The cart opens only when they tap the MY CART button.
   }
 
   function showCart() {
