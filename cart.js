@@ -459,6 +459,9 @@
 
   function clearCompletedCart(channel) {
     cart = [];
+    try {
+      localStorage.removeItem("fragranceCart");
+    } catch (error) {}
     saveCart();
     updateCount();
 
@@ -526,20 +529,23 @@
       emailButton.textContent = "SENDING ORDER...";
     }
 
+    // The customer has submitted the order: empty the cart immediately.
+    // Keep the order details in this request even after clearing the cart.
+    clearCompletedCart("email");
+
     fetch(ORDER_FORM, {
       method: "POST",
       headers: { "Accept": "application/json" },
       body: submission
     }).then(function (response) {
       if (!response.ok) throw new Error("Email order submission failed");
-      clearCompletedCart("email");
-      alert("Your order has been submitted to Fragrance Net by email. Your cart is now empty. Our team will contact you shortly.");
+      alert("Your order has been submitted to Fragrance Net by email. Your cart is empty. Our team will contact you shortly.");
     }).catch(function () {
       if (emailButton) {
         emailButton.disabled = false;
         emailButton.textContent = "SUBMIT ORDER VIA EMAIL";
       }
-      alert("We couldn't submit your order by email right now. Please try the WhatsApp option instead.");
+      alert("Your cart has been cleared, but the email service could not confirm delivery. Please contact us through WhatsApp to make sure we receive your order.");
     });
   }
 
