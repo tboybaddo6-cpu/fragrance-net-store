@@ -201,6 +201,17 @@
     button.type = "button";
     button.innerHTML = '🛒 <span id="fn-count">0</span>';
     button.style.cssText += ";position:fixed!important;top:118px!important;right:16px!important;bottom:auto!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;";
+    const positionCartButton = function () {
+      const mobile = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+      button.style.setProperty("top", mobile ? "84px" : "118px", "important");
+      button.style.setProperty("right", mobile ? "12px" : "16px", "important");
+      button.style.setProperty("padding", mobile ? "11px 14px" : "14px 18px", "important");
+    };
+    positionCartButton();
+    if (!button.dataset.fnResponsivePosition) {
+      button.dataset.fnResponsivePosition = "1";
+      window.addEventListener("resize", positionCartButton, { passive: true });
+    }
     button.setAttribute("aria-label", "Open shopping cart");
 
     let overlay = document.getElementById("fn-cart-overlay");
