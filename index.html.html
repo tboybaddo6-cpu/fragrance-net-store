@@ -225,6 +225,9 @@ footer{text-align:center;padding:25px;border-top:1px solid #40331f;color:#888;fo
 }
 
 
+/* Full-page champagne canvas only while the catalogue is active */
+body.catalog-active{background:#f5efe7!important;color:#30272a!important}
+
 /* Champagne catalogue theme — coordinated with the burgundy homepage */
 .page-view#shop{
  background:#f5efe7!important;
@@ -317,6 +320,7 @@ document.getElementById('sort-products').addEventListener('change',render);
 function showPage(pageId){
  const allowed=['home','shop','ordering','about','contact'];
  const target=allowed.includes(pageId)?pageId:'home';
+ document.body.classList.toggle('catalog-active',target==='shop');
  document.querySelectorAll('.page-view').forEach(section=>{section.hidden=section.id!==target;});
  document.querySelectorAll('.nav [data-page]').forEach(link=>{
   if(link.dataset.page===target) link.setAttribute('aria-current','page');
