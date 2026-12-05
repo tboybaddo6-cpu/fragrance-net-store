@@ -285,10 +285,11 @@
     }, 0);
   }
 
-  function addToCart(name, price, minimum) {
+  function addToCart(name, price, minimum, purchaseType) {
     const moq = Math.max(1, parseInt(minimum, 10) || 1);
+    const type = purchaseType || "Wholesale";
     const existing = cart.find(function (item) {
-      return item.name === name;
+      return item.name === name && (item.type || "Wholesale") === type;
     });
 
     if (existing) {
@@ -299,7 +300,8 @@
         name: name,
         price: price,
         qty: moq,
-        moq: moq
+        moq: moq,
+        type: type
       });
     }
 
@@ -341,7 +343,7 @@
     cart.forEach(function (item, index) {
       html += `
         <div class="fn-item">
-          <strong>${escapeText(item.name)}</strong>
+          <strong>${escapeText(item.name)}</strong> <span>(${escapeText(item.type || "Wholesale")})</span>
           <p>${money(item.price)} each</p>
           <label>Quantity:</label>
           <input
@@ -668,9 +670,10 @@
         button.setAttribute("data-product-name", name);
         button.setAttribute("data-product-price", price);
         button.setAttribute("data-product-moq", "1");
+        button.setAttribute("data-product-type", "Wholesale");
 
         button.addEventListener("click", function () {
-          addToCart(name, price, 1);
+          addToCart(name, price, 1, "Wholesale");
         });
 
         const info = card.querySelector(".info");
@@ -697,8 +700,9 @@
           const name = button.getAttribute("data-product-name") || "";
           const price = Number(button.getAttribute("data-product-price"));
           const moq = Number(button.getAttribute("data-product-moq")) || 1;
+          const type = button.getAttribute("data-product-type") || "Wholesale";
           if (name && Number.isFinite(price) && price > 0) {
-            addToCart(name, price, moq);
+            addToCart(name, price, moq, type);
             const original = button.textContent;
             button.textContent = "ADDED ✓";
             window.setTimeout(function () {
