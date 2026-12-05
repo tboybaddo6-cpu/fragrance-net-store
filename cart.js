@@ -483,19 +483,19 @@
     }, 0);
     const items = cart.map(function (item) {
       return item.name + " x " + item.qty + " = " + money(item.price * item.qty);
-    }).join("\\n");
+    }).join("\n");
 
     const message =
-      "FRAGRANCE NET WEBSITE ORDER\\n\\n" +
+      "FRAGRANCE NET WEBSITE ORDER\n\n" +
       items +
-      "\\n\\nTOTAL: " + money(total) +
-      "\\n\\nOrder reference: " + orderReference +
-      "\\nCustomer: " + details.get("name") +
-      "\\nEmail: " + details.get("email") +
-      "\\nPhone: " + details.get("phone") +
-      "\\nAddress: " + details.get("address") +
-      "\\nPayment: " + details.get("payment") +
-      "\\n\\nPlease confirm my order and send payment instructions.";
+      "\n\nTOTAL: " + money(total) +
+      "\n\nOrder reference: " + orderReference +
+      "\nCustomer: " + details.get("name") +
+      "\nEmail: " + details.get("email") +
+      "\nPhone: " + details.get("phone") +
+      "\nAddress: " + details.get("address") +
+      "\nPayment: " + details.get("payment") +
+      "\n\nPlease confirm my order and send payment instructions.";
 
     try {
       localStorage.setItem("fnLastOrderReference", orderReference);
@@ -603,7 +603,7 @@
       const data = new FormData(trackForm);
       const ref = String(data.get("order_reference") || "").trim();
       const email = String(data.get("customer_email") || "").trim();
-      const message = "Hello Fragrance Net, I would like an update on my order.\\nOrder reference: " + ref + "\\nCheckout email: " + email;
+      const message = "Hello Fragrance Net, I would like an update on my order.\nOrder reference: " + ref + "\nCheckout email: " + email;
       window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message), "_blank");
     });
   }
