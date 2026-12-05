@@ -285,18 +285,21 @@
     }, 0);
   }
 
-  function addToCart(name, price) {
+  function addToCart(name, price, minimum) {
+    const moq = Math.max(1, parseInt(minimum, 10) || 1);
     const existing = cart.find(function (item) {
       return item.name === name;
     });
 
     if (existing) {
-      existing.qty += 1;
+      existing.qty = Math.max(moq, existing.qty + 1);
+      existing.moq = Math.max(existing.moq || 1, moq);
     } else {
       cart.push({
         name: name,
         price: price,
-        qty: 1
+        qty: moq,
+        moq: moq
       });
     }
 
@@ -343,7 +346,7 @@
           <label>Quantity:</label>
           <input
             type="number"
-            min="1"
+            min="${item.moq || 1}"
             value="${item.qty}"
             data-quantity="${index}"
           >
@@ -359,7 +362,8 @@
     });
 
     html += `
-      <h3>Total: ${money(total)}</h3>
+      <p class="fn-note">Items subtotal: ${money(total)}<br>Shipping and any applicable taxes are quoted separately after we confirm your delivery destination.</p>
+      <h3>Order subtotal: ${money(total)}</h3>
       <button
         type="button"
         class="fn-checkout"
@@ -378,7 +382,7 @@
           const quantity = parseInt(input.value, 10);
 
           if (cart[index]) {
-            cart[index].qty = Math.max(1, quantity || 1);
+            cart[index].qty = Math.max(cart[index].moq || 1, quantity || 1);
             saveCart();
             updateCount();
             showCart();
@@ -434,6 +438,9 @@
         <label>Delivery address</label>
         <textarea name="address" rows="3" required></textarea>
 
+        <label>Order notes (optional)</label>
+        <textarea name="notes" rows="2" placeholder="Any preferences or delivery instructions"></textarea>
+
         <label>Preferred payment method</label>
         <select name="payment" required>
           <option value="">Choose payment method</option>
@@ -441,7 +448,7 @@
         </select>
 
         <p class="fn-note">
-          Choose one option below to send your order directly to Fragrance Net.
+          Your order is a request, not an online payment. Our team will confirm stock, final pricing, shipping and payment instructions before you pay. Choose how to send your request:
         </p>
 
         <button class="fn-submit" type="button" id="fn-email-order">
@@ -504,6 +511,7 @@
       "Phone: " + details.get("phone"),
       "Address: " + details.get("address"),
       "Payment: " + details.get("payment"),
+      "Order notes: " + (details.get("notes") || "None"),
       "",
       "Please confirm my order and send payment instructions."
     ].join(newline);
@@ -528,6 +536,7 @@
     submission.append("phone_number", details.get("phone"));
     submission.append("delivery_address", details.get("address"));
     submission.append("preferred_payment_method", details.get("payment"));
+    submission.append("customer_notes", details.get("notes") || "");
     submission.append("order_items", items);
     submission.append("order_total", money(total));
     submission.append("order_message", message);
@@ -656,9 +665,12 @@
         button.type = "button";
         button.className = "fn-add";
         button.textContent = "ADD TO CART";
+        button.setAttribute("data-product-name", name);
+        button.setAttribute("data-product-price", price);
+        button.setAttribute("data-product-moq", "1");
 
         button.addEventListener("click", function () {
-          addToCart(name, price);
+          addToCart(name, price, 1);
         });
 
         const info = card.querySelector(".info");
@@ -684,8 +696,9 @@
           event.stopPropagation();
           const name = button.getAttribute("data-product-name") || "";
           const price = Number(button.getAttribute("data-product-price"));
+          const moq = Number(button.getAttribute("data-product-moq")) || 1;
           if (name && Number.isFinite(price) && price > 0) {
-            addToCart(name, price);
+            addToCart(name, price, moq);
             const original = button.textContent;
             button.textContent = "ADDED ✓";
             window.setTimeout(function () {
