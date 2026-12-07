@@ -399,6 +399,65 @@ body.catalog-active{background:#f5efe7!important;color:#30272a!important}
 .hero-message-rotator .hero-message.is-fading{opacity:0;transform:translateY(7px)}
 @media(max-width:760px){.hero-message-rotator{min-height:116px;padding:0 8px}.hero-message-rotator .hero-message{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.hero-message-rotator .hero-message{transition:none}}
+
+/* FRAGRANCE NET — unified black and gold luxury theme */
+:root{--gold:#d4af37!important;--pale:#f2df9b!important;--bg:#080808!important;--panel:#151515!important}
+html,body{background:#080808!important;color:#f5f0e3!important}
+.top{background:rgba(7,7,7,.98)!important;border-bottom:1px solid #8f7024!important}
+.logo,.nav a,.nav a[aria-current="page"]{color:#f0d77d!important}
+.nav a[aria-current="page"]{border-color:#d4af37!important}
+.page-view:not([hidden]){background:#090909!important;color:#f5f0e3!important}
+.page-view#home{background:#090909!important;color:#f5f0e3!important}
+.page-view#home .hero{
+ background-color:#080808!important;
+ background-image:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(5,5,5,.76) 48%,rgba(5,5,5,.36) 100%),url('https://framerusercontent.com/images/3A2LUrBYMBasYiWbZkKlY2ZKBI.png')!important;
+ border-bottom:1px solid #9b792b!important;
+}
+.page-view#home .hero .kicker,.page-view#home .home-welcome .kicker,.kicker{color:#e0bd55!important}
+.page-view#home .hero h1,.page-view#home .home-welcome h2,.page-view#home .home-highlights h3{color:#f4df9b!important}
+.page-view#home .hero p,.page-view#home .home-welcome>p,.page-view#home .home-highlights p{color:#eee8d8!important}
+.page-view#home .home-welcome{background:linear-gradient(180deg,#101010,#080808)!important;color:#f5f0e3!important}
+.page-view#home .home-highlights>div{background:linear-gradient(145deg,#1b1b1b,#101010)!important;border:1px solid #806522!important;box-shadow:0 10px 28px rgba(0,0,0,.45)!important}
+.page-view#home .fragrance-ticker{background:#050505!important;color:#f0d77d!important;border-color:#a7832c!important}
+.page-view#home .home-promise,.page-view#home .home-featured{background:#090909!important;color:#f5f0e3!important}
+.heading h2,.about h2,.contact h2,.page-view h2,.page-view h3{color:#f0d77d!important}
+.heading p,.about p,.page-view p{color:#d8d1c2}
+.card,.faq-grid details,.about,.help,.promise-grid>div,.product-detail-layout,.product-detail-copy{
+ background:#151515!important;color:#f4efe3!important;border-color:#725a22!important;
+}
+.card{box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+.photo{background:linear-gradient(145deg,#222,#090909)!important;border-color:#55431b!important}
+.info h3,.product-detail-copy h2,.product-detail-copy h3,.faq-grid summary{color:#f0d77d!important}
+.info small,.prices b,.product-facts,.product-facts span{color:#e8d69e!important}
+.prices{border-color:#59471d!important}
+.product-facts span{background:#202020!important}
+.tools input,.tools select,input,select,textarea{
+ background:#151515!important;color:#f5f0e3!important;border:1px solid #806522!important;
+}
+.tools input::placeholder,input::placeholder,textarea::placeholder{color:#aaa18d!important}
+.btn,.order,.product-actions button,.fn-add,.detail-back,.tracking-panel .btn,.footer-enquiry{
+ background:linear-gradient(120deg,#9d7922,#e4c65e)!important;color:#090909!important;border:1px solid #e0bd55!important;
+}
+.btn:hover,.order:hover,.product-actions button:hover,.fn-add:hover{filter:brightness(1.08)}
+footer{background:#050505!important;color:#aaa18d!important;border-color:#806522!important}
+footer a,.contact a:not(.btn),.footer-links a{color:#e4c65e!important}
+.page-view#shop{background:#090909!important;color:#f5f0e3!important}
+.page-view#shop .heading h2{color:#f0d77d!important}
+.page-view#shop .heading p{color:#d8d1c2!important}
+.page-view#shop .tools input,.page-view#shop .tools select{background:#151515!important;color:#f5f0e3!important;border-color:#806522!important}
+.page-view#shop .card{background:#151515!important;color:#f4efe3!important;border:1px solid #725a22!important}
+.page-view#shop .photo{background:linear-gradient(145deg,#222,#090909)!important}
+.page-view#shop .info h3{color:#f0d77d!important}
+.page-view#shop .info small,.page-view#shop .prices b{color:#e8d69e!important}
+.page-view#shop .prices{border-color:#59471d!important}
+.page-view#shop .prices label,.page-view#shop .info em{color:#c9c1b0!important}
+.page-view#shop .empty{color:#d8d1c2!important}
+@media(max-width:700px){
+ .top{background:#070707!important}
+ .nav{background:#101010!important}
+ .page-view#home .hero{background-image:linear-gradient(90deg,rgba(0,0,0,.88),rgba(5,5,5,.66)),url('https://framerusercontent.com/images/3A2LUrBYMBasYiWbZkKlY2ZKBI.png')!important}
+}
+
 </style></head><body>
 <header class="top"><a class="logo" href="#home" data-page="home">FRAGRANCE NET</a><button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">☰</button><nav class="nav" id="primary-navigation" aria-label="Main navigation"><a href="#home" data-page="home" aria-current="page">Home</a><a href="#shop" data-page="shop">Catalog</a><a href="#ordering" data-page="ordering">Ordering Info</a><a href="#about" data-page="about">About</a><a href="#shipping" data-page="shipping">Shipping</a><a href="#tracking" data-page="tracking">Track Order</a><a href="#reviews" data-page="reviews">Reviews</a><a href="#policies" data-page="policies">Information</a><a href="#contact" data-page="contact">Contact</a></nav></header>
 <a class="skip-link" href="#main-content">Skip to content</a><main id="main-content">
