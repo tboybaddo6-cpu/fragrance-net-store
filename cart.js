@@ -220,8 +220,34 @@
       .fn-note {
         font-size:13px;
         line-height:1.6;
-        color:#555;
+        color:#d8cfb8;
       }
+      /* Black and gold luxury cart */
+      #fn-cart-button,.fn-add,.fn-checkout,.fn-submit{
+        background:linear-gradient(120deg,#9d7922,#e4c65e)!important;
+        color:#080808!important;
+        border:1px solid #d4af37!important;
+      }
+      .fn-cart-box{
+        background:#101010!important;
+        color:#f5f0e3!important;
+        border:1px solid #b18b2e!important;
+        box-shadow:0 18px 55px rgba(0,0,0,.65);
+      }
+      .fn-cart-box h2,.fn-cart-box h3,.fn-cart-box strong{color:#f0d77d!important}
+      .fn-close{color:#e4c65e!important}
+      .fn-item{border-bottom:1px solid #55431b!important;color:#f2ecdc!important}
+      .fn-quantity-control{background:#171717!important;border-color:#806522!important}
+      .fn-quantity-control button{background:#2a2417!important;color:#f0d77d!important}
+      .fn-quantity-control button:active{background:#4a3a19!important}
+      .fn-quantity-control input{background:#101010!important;color:#f5f0e3!important;border-color:#806522!important}
+      .fn-remove{background:#292929!important;color:#f0d77d!important;border:1px solid #806522!important}
+      .fn-cart-box input,.fn-cart-box textarea,.fn-cart-box select{
+        background:#181818!important;color:#f5f0e3!important;
+        border:1px solid #806522!important;
+      }
+      .fn-cart-box input::placeholder,.fn-cart-box textarea::placeholder{color:#a99d80!important}
+      .fn-note{color:#d8cfb8!important}
     `;
 
       document.head.appendChild(style);
