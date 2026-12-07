@@ -87,10 +87,13 @@ $('refreshOrders').onclick=()=>loadOrders().catch(e=>show('orderMessage',e.messa
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));$('productsTab').classList.toggle('hidden',btn.dataset.tab!=='products');$('ordersTab').classList.toggle('hidden',btn.dataset.tab!=='orders');});
 $('forgotPassword').onclick=async()=>{hide('loginMessage');const email=$('email').value.trim();if(!email){show('loginMessage','Enter your administrator email first.');return;}try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:'https://fragrance-network.store/admin/'});if(error)throw error;show('loginMessage','Password reset email sent. Open the newest email and follow its link.');}catch(err){show('loginMessage',err.message);}};
 $('recoveryForm').addEventListener('submit',async e=>{e.preventDefault();hide('recoveryMessage');const p=$('newPassword').value;if(p!==$('confirmPassword').value){show('recoveryMessage','The passwords do not match.');return;}try{const {error}=await client.auth.updateUser({password:p});if(error)throw error;show('recoveryMessage','Password updated. You can now sign in with your new password.');$('recoveryForm').reset();}catch(err){show('recoveryMessage',err.message);}});
-client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){$('login').classList.add('hidden');$('app').classList.add('hidden');$('recovery').classList.remove('hidden');}});
+let recoveryFlow=false;
+function showRecoveryForm(){recoveryFlow=true;$('login').classList.add('hidden');$('app').classList.add('hidden');$('recovery').classList.remove('hidden');$('logout').classList.add('hidden');}
+client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){showRecoveryForm();}else if(event==='SIGNED_IN'&&recoveryFlow){showRecoveryForm();}});
+
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();hide('loginMessage');$('loginButton').disabled=true;try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await checkAdmin(data.user);}catch(err){show('loginMessage',err.message);}finally{$('loginButton').disabled=false;}});
 $('logout').onclick=async()=>{await client.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');$('logout').classList.add('hidden');$('password').value='';};
-client.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return checkAdmin(data.session.user);}).catch(e=>show('loginMessage',e.message));
+client.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session){if(recoveryFlow||new URLSearchParams(location.hash.slice(1)).get('type')==='recovery'){showRecoveryForm();}else{return checkAdmin(data.session.user);}}}).catch(e=>show('loginMessage',e.message));
 })();
 </script>
 </body></html>
