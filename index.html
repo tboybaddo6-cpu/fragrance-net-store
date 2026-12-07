@@ -393,7 +393,13 @@ body.catalog-active{background:#f5efe7!important;color:#30272a!important}
 .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin:14px 0}
 .footer-links a{color:#e2c17c;text-decoration:none}
 .footer-enquiry{display:inline-block;margin:4px auto;padding:12px 16px;border:1px solid #b18a55;color:#f0d9ad;text-decoration:none;font-weight:bold;letter-spacing:1px}
-\n/* Gentle rotating welcome and shopping reasons in the homepage hero */\n.hero-message-rotator{min-height:92px;max-width:620px;display:flex;align-items:flex-start;justify-content:center;margin:12px auto 4px;text-align:center}\n.hero-message-rotator .hero-message{margin:0;color:#51483b;line-height:1.85;opacity:1;transform:translateY(0);transition:opacity .9s ease,transform .9s ease}\n.hero-message-rotator .hero-message.is-fading{opacity:0;transform:translateY(7px)}\n@media(max-width:760px){.hero-message-rotator{min-height:116px;padding:0 8px}.hero-message-rotator .hero-message{font-size:15px}}\n@media(prefers-reduced-motion:reduce){.hero-message-rotator .hero-message{transition:none}}\n</style></head><body>
+\n/* Gentle rotating welcome and shopping reasons in the homepage hero */
+.hero-message-rotator{min-height:92px;max-width:620px;display:flex;align-items:flex-start;justify-content:center;margin:12px auto 4px;text-align:center}
+.hero-message-rotator .hero-message{margin:0;color:#51483b;line-height:1.85;opacity:1;transform:translateY(0);transition:opacity .9s ease,transform .9s ease}
+.hero-message-rotator .hero-message.is-fading{opacity:0;transform:translateY(7px)}
+@media(max-width:760px){.hero-message-rotator{min-height:116px;padding:0 8px}.hero-message-rotator .hero-message{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.hero-message-rotator .hero-message{transition:none}}
+</style></head><body>
 <header class="top"><a class="logo" href="#home" data-page="home">FRAGRANCE NET</a><button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">☰</button><nav class="nav" id="primary-navigation" aria-label="Main navigation"><a href="#home" data-page="home" aria-current="page">Home</a><a href="#shop" data-page="shop">Catalog</a><a href="#ordering" data-page="ordering">Ordering Info</a><a href="#about" data-page="about">About</a><a href="#shipping" data-page="shipping">Shipping</a><a href="#tracking" data-page="tracking">Track Order</a><a href="#reviews" data-page="reviews">Reviews</a><a href="#policies" data-page="policies">Information</a><a href="#contact" data-page="contact">Contact</a></nav></header>
 <a class="skip-link" href="#main-content">Skip to content</a><main id="main-content">
 <section class="page-view" id="home">
@@ -507,4 +513,27 @@ s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
 <script src="./cart.js?v=20261207-4"></script>
-\n<script>\n(function(){\n const box=document.getElementById('hero-message-rotator');\n if(!box) return;\n const messages=[\n  'Welcome to Fragrance Net — we’re delighted to have you here. Find a scent that feels like you.',\n  'Explore a curated collection of designer and niche fragrances for different styles and occasions.',\n  'Shop with clarity: view the listed price and minimum order quantity before adding a fragrance to your cart.',\n  'Ordering is simple — submit your order request by WhatsApp or email, whichever works best for you.',\n  'Need a little help? Our team can assist with product details, delivery options and payment instructions.'\n ];\n let index=0;\n const textNode=box.querySelector('.hero-message');\n if(!textNode) return;\n window.setInterval(function(){\n  textNode.classList.add('is-fading');\n  window.setTimeout(function(){\n   index=(index+1)%messages.length;\n   textNode.textContent=messages[index];\n   textNode.classList.remove('is-fading');\n  },900);\n },4800);\n})();\n</script>\n</body></html>
+\n<script>
+(function(){
+ const box=document.getElementById('hero-message-rotator');
+ if(!box) return;
+ const messages=[
+  'Welcome to Fragrance Net — we’re delighted to have you here. Find a scent that feels like you.',
+  'Explore a curated collection of designer and niche fragrances for different styles and occasions.',
+  'Shop with clarity: view the listed price and minimum order quantity before adding a fragrance to your cart.',
+  'Ordering is simple — submit your order request by WhatsApp or email, whichever works best for you.',
+  'Need a little help? Our team can assist with product details, delivery options and payment instructions.'
+ ];
+ let index=0;
+ const textNode=box.querySelector('.hero-message');
+ if(!textNode) return;
+ window.setInterval(function(){
+  textNode.classList.add('is-fading');
+  window.setTimeout(function(){
+   index=(index+1)%messages.length;
+   textNode.textContent=messages[index];
+   textNode.classList.remove('is-fading');
+  },900);
+ },4800);
+})();
+</script>\n</body></html>
