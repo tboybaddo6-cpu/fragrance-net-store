@@ -462,7 +462,7 @@ const initialPage=location.hash.slice(1);
 showPage(['shop','ordering','about','contact','reviews','policies','shipping','tracking'].includes(initialPage)?initialPage:'home');
 render();
 const featuredGrid=document.getElementById("featured-grid");
-if(featuredGrid){featuredGrid.innerHTML=products.slice(0,3).map(p=>`<article class="card"><div class="photo"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></div><div class="info"><small>${esc(brandOf(p.name).toUpperCase())}</small><h3>${esc(p.name)}</h3><div class="prices"><div><label>RETAIL · USD</label><b>${esc(p.wholesale)}</b></div><div><label>RETAIL · USD</label><b>${esc(p.retail)}</b></div></div><button class="product-detail-link" type="button" data-open-product="${esc(p.name)}">VIEW PRODUCT DETAILS</button><em>MINIMUM ORDER: ${esc(p.moq)} pieces</em><div class="product-actions"><button class="fn-add" type="button" data-product-name="${esc(p.name)}" data-product-price="${esc(p.wholesale)}" data-product-moq="${esc(p.moq)}" data-product-type="Retail">ADD TO CART</button></div></div></article>`).join("");}
+if(featuredGrid){featuredGrid.innerHTML=products.slice(0,3).map(p=>`<article class="card"><div class="photo"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></div><div class="info"><small>${esc(brandOf(p.name).toUpperCase())}</small><h3>${esc(p.name)}</h3><div class="prices"><div><label>RETAIL PRICE · USD</label><b>${esc(p.wholesale)}</b></div></div><button class="product-detail-link" type="button" data-open-product="${esc(p.name)}">VIEW PRODUCT DETAILS</button><em>MINIMUM ORDER: ${esc(p.moq)} pieces</em><div class="product-actions"><button class="fn-add" type="button" data-product-name="${esc(p.name)}" data-product-price="${esc(p.wholesale)}" data-product-moq="${esc(p.moq)}" data-product-type="Retail">ADD TO CART</button></div></div></article>`).join("");}
 document.addEventListener('click',event=>{const detailButton=event.target.closest('[data-open-product]');if(detailButton){const product=products.find(item=>item.name===detailButton.dataset.openProduct);if(product)openProductDetail(product);}});
 function openProductDetail(product){
  const target=document.getElementById('product-detail-content');if(!target)return;
@@ -488,5 +488,5 @@ s1.setAttribute('crossorigin','*');
 s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
-<script src="./cart.js?v=20261206-22"></script>
+<script src="./cart.js?v=20261207-1"></script>
 </body></html>
