@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#351c27">
+<title>Fragrance Net | Owner Dashboard</title>
+<style>
+:root{color-scheme:dark;--wine:#351c27;--wine2:#482b36;--gold:#d2b575;--cream:#f5efe7;--muted:#c9bdb9;--line:#765363;--panel:#21151b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#211219,#3a202c);color:var(--cream);font:15px Arial,sans-serif;min-height:100vh}
+header{padding:22px 5%;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font: bold 20px Georgia;letter-spacing:3px;color:var(--gold)}header small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:6px}
+main{max-width:1180px;margin:35px auto;padding:0 18px}.panel{background:rgba(33,21,27,.96);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 16px 45px #0005}
+h1,h2{font-family:Georgia;font-weight:normal;color:#f0d9ad}h1{font-size:32px;margin:0 0 8px}h2{font-size:24px;margin:0 0 18px}
+p,.muted{color:var(--muted);line-height:1.6}.login{max-width:440px;margin:9vh auto}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;letter-spacing:1px;color:var(--gold);text-transform:uppercase}
+input,textarea,select{width:100%;padding:13px;border:1px solid #765363;border-radius:6px;background:#170f13;color:#fff;font:inherit}textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:6px;padding:12px 16px;background:linear-gradient(120deg,#b18a42,#e6cf98);color:#21151b;font-weight:bold;cursor:pointer}button.secondary{background:#49313b;color:#f5e9df;border:1px solid #765363}button.danger{background:#633344;color:#fff}button:disabled{opacity:.55;cursor:wait}
+.hidden{display:none!important}.status{padding:11px 13px;border-radius:6px;background:#392630;color:#f4dfb5;margin:14px 0;white-space:pre-wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button.active{outline:2px solid var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{padding:18px;border:1px solid var(--line);border-radius:8px;background:#2b1c24}.stat span{display:block;color:var(--muted);font-size:11px;letter-spacing:1px}.stat strong{display:block;color:var(--gold);font:26px Georgia;margin-top:8px}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(300px,.8fr);gap:18px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #503541;font-size:13px}th{color:var(--gold);font-size:10px;letter-spacing:1px}td{color:#f1e8df}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:11px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.span2{grid-column:1/-1}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.toolbar h2{margin:0}
+footer{text-align:center;padding:35px 10px;color:#a9959c;font-size:11px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}header{padding:18px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FRAGRANCE NET</div><small>PRIVATE OWNER DASHBOARD</small></div><button id="logout" class="secondary hidden">Sign out</button></header>
+<main>
+<section id="login" class="panel login">
+<h1>Owner sign in</h1><p>Sign in with your administrator email and the password you created when accepting the invitation.</p>
+<form id="loginForm">
+<div class="field"><label for="email">Administrator email</label><input id="email" type="email" value="admin.fragrancenet@gmail.com" autocomplete="username" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button id="loginButton" type="submit">Sign in securely</button>
+</form><div id="loginMessage" class="status hidden" role="status"></div>
+</section>
+<section id="app" class="hidden">
+<div class="toolbar"><div><h1>Welcome back</h1><p class="muted">Manage products, stock and customer orders.</p></div><span id="signedEmail" class="muted"></span></div>
+<div class="stats"><div class="stat"><span>ACTIVE PRODUCTS</span><strong id="productCount">—</strong></div><div class="stat"><span>ORDERS</span><strong id="orderCount">—</strong></div><div class="stat"><span>PENDING ORDERS</span><strong id="pendingCount">—</strong></div></div>
+<nav class="tabs"><button class="active" data-tab="products">Products & stock</button><button class="secondary" data-tab="orders">Customer orders</button></nav>
+<section id="productsTab" class="panel">
+<div class="layout">
+<div><div class="toolbar"><h2>Product catalogue</h2><button id="refreshProducts" class="secondary">Refresh</button></div><p class="muted">Add products and maintain stock records in the secure database.</p><div class="tablewrap"><table><thead><tr><th>PRODUCT</th><th>PRICE (USD)</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="productsRows"><tr><td colspan="5">Loading products…</td></tr></tbody></table></div></div>
+<div><h2 id="productFormTitle">Add a product</h2><form id="productForm"><input id="productId" type="hidden">
+<div class="field"><label for="pName">Product name</label><input id="pName" required></div>
+<div class="formgrid"><div class="field"><label for="pBrand">Brand</label><input id="pBrand" required></div><div class="field"><label for="pSize">Bottle size (ml)</label><input id="pSize" type="number" min="1" value="100"></div>
+<div class="field"><label for="pRetail">Retail price (USD)</label><input id="pRetail" type="number" min="0" step=".01" required></div><div class="field"><label for="pWholesale">Wholesale price (USD)</label><input id="pWholesale" type="number" min="0" step=".01" required></div>
+<div class="field"><label for="pStock">Stock quantity</label><input id="pStock" type="number" min="0" step="1" value="0"></div><div class="field"><label for="pBatch">Batch code</label><input id="pBatch"></div>
+<div class="field span2"><label for="pImage">Image URL (optional)</label><input id="pImage" type="url"></div><div class="field span2"><label for="pDescription">Description</label><textarea id="pDescription"></textarea></div></div>
+<div class="actions"><button type="submit" id="saveProduct">Save product</button><button type="button" class="secondary" id="clearProduct">Clear</button></div></form></div>
+</div><div id="productMessage" class="status hidden" role="status"></div>
+</section>
+<section id="ordersTab" class="panel hidden"><div class="toolbar"><h2>Customer orders</h2><button id="refreshOrders" class="secondary">Refresh orders</button></div><p class="muted">Customer details are visible only to your authenticated administrator account.</p><div class="tablewrap"><table><thead><tr><th>REFERENCE</th><th>CUSTOMER</th><th>TOTAL</th><th>PAYMENT</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody id="ordersRows"><tr><td colspan="6">Loading orders…</td></tr></tbody></table></div><div id="orderMessage" class="status hidden" role="status"></div></section>
+</section>
+</main><footer>Fragrance Net · Private administrator area · Keep your password private</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+const SUPABASE_URL = "https://iiaxggqbvdvocrbqyqxs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mp-R1iAYg8rfxyKTCoD9ig_mNZo5dqe";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const show = (id, message) => { const el=$(id); el.textContent=message; el.classList.remove('hidden'); };
+const hide = id => $(id).classList.add('hidden');
+const money = n => '$'+Number(n||0).toFixed(2);
+let products=[];
+async function checkAdmin(user){
+ const {data,error}=await client.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error||!data) throw new Error('This account is not authorised as a Fragrance Net administrator.');
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('signedEmail').textContent=user.email||'Administrator';
+ await Promise.all([loadProducts(),loadOrders()]);
+}
+async function loadProducts(){
+ const {data,error}=await client.from('products').select('*').order('created_at',{ascending:false});
+ if(error) throw error;products=data||[];$('productCount').textContent=products.filter(p=>p.is_active).length;
+ $('productsRows').replaceChildren();
+ if(!products.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No products yet. Add your first product using the form.';tr.append(td);$('productsRows').append(tr);return;}
+ products.forEach(p=>{const tr=document.createElement('tr');[p.name+' · '+(p.brand||''),money(p.retail_price)+' / '+money(p.wholesale_price),String(p.stock_quantity??0),p.is_active?'Active':'Hidden'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});const td=document.createElement('td'),wrap=document.createElement('div');wrap.className='actions';const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>fillProduct(p);const toggle=document.createElement('button');toggle.className='secondary';toggle.textContent=p.is_active?'Hide':'Activate';toggle.onclick=()=>toggleProduct(p);wrap.append(edit,toggle);td.append(wrap);tr.append(td);$('productsRows').append(tr);});
+}
+function fillProduct(p){$('productId').value=p.id;$('pName').value=p.name||'';$('pBrand').value=p.brand||'';$('pSize').value=p.bottle_size_ml||100;$('pRetail').value=p.retail_price??'';$('pWholesale').value=p.wholesale_price??'';$('pStock').value=p.stock_quantity??0;$('pBatch').value=p.batch_code||'';$('pImage').value=p.image_url||'';$('pDescription').value=p.description||'';$('productFormTitle').textContent='Edit product';window.scrollTo({top:0,behavior:'smooth'});}
+function clearProduct(){$('productForm').reset();$('productId').value='';$('pSize').value=100;$('pStock').value=0;$('productFormTitle').textContent='Add a product';}
+async function toggleProduct(p){try{const {error}=await client.from('products').update({is_active:!p.is_active}).eq('id',p.id);if(error)throw error;await loadProducts();}catch(e){show('productMessage',e.message);}}
+$('productForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('productId').value;const row={name:$('pName').value.trim(),brand:$('pBrand').value.trim(),bottle_size_ml:Number($('pSize').value||100),retail_price:Number($('pRetail').value),wholesale_price:Number($('pWholesale').value),stock_quantity:Number($('pStock').value||0),batch_code:$('pBatch').value.trim()||null,image_url:$('pImage').value.trim()||null,description:$('pDescription').value.trim()||null,is_active:true,updated_at:new Date().toISOString()};$('saveProduct').disabled=true;try{const result=id?await client.from('products').update(row).eq('id',id):await client.from('products').insert(row);if(result.error)throw result.error;clearProduct();show('productMessage',id?'Product updated.':'Product added.');await loadProducts();}catch(err){show('productMessage',err.message);}finally{$('saveProduct').disabled=false;}});
+$('clearProduct').onclick=clearProduct;$('refreshProducts').onclick=()=>loadProducts().catch(e=>show('productMessage',e.message));
+async function loadOrders(){const {data,error}=await client.from('orders').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;const orders=data||[];$('orderCount').textContent=orders.length;$('pendingCount').textContent=orders.filter(o=>o.order_status==='pending').length;$('ordersRows').replaceChildren();if(!orders.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='No orders have been recorded yet.';tr.append(td);$('ordersRows').append(tr);return;}orders.forEach(o=>{const tr=document.createElement('tr');[o.order_reference||'—',o.customer_name||'—',money(o.total_amount),o.payment_method||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});const statusTd=document.createElement('td'),select=document.createElement('select');['pending','confirmed','processing','shipped','completed','cancelled'].forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v;op.selected=v===o.order_status;select.append(op);});statusTd.append(select);tr.append(statusTd);const actionTd=document.createElement('td'),btn=document.createElement('button');btn.textContent='Save';btn.onclick=async()=>{btn.disabled=true;const {error}=await client.from('orders').update({order_status:select.value,updated_at:new Date().toISOString()}).eq('id',o.id);btn.disabled=false;if(error)show('orderMessage',error.message);else{show('orderMessage','Order '+(o.order_reference||'')+' updated.');await loadOrders();}};actionTd.append(btn);tr.append(actionTd);$('ordersRows').append(tr);});}
+$('refreshOrders').onclick=()=>loadOrders().catch(e=>show('orderMessage',e.message));
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));$('productsTab').classList.toggle('hidden',btn.dataset.tab!=='products');$('ordersTab').classList.toggle('hidden',btn.dataset.tab!=='orders');});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();hide('loginMessage');$('loginButton').disabled=true;try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await checkAdmin(data.user);}catch(err){show('loginMessage',err.message);}finally{$('loginButton').disabled=false;}});
+$('logout').onclick=async()=>{await client.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');$('logout').classList.add('hidden');$('password').value='';};
+client.auth.getSession().then(({data,error})=>{if(error)throw error;if(data.session)return checkAdmin(data.session.user);}).catch(e=>show('loginMessage',e.message));
+})();
+</script>
+</body></html>
