@@ -333,9 +333,9 @@
 
   function addToCart(name, price, minimum, purchaseType) {
     const moq = Math.max(1, parseInt(minimum, 10) || 1);
-    const type = purchaseType || "Wholesale";
+    const type = purchaseType || "Retail";
     const existing = cart.find(function (item) {
-      return item.name === name && (item.type || "Wholesale") === type;
+      return item.name === name && (item.type || "Retail") === type;
     });
 
     if (existing) {
@@ -389,7 +389,7 @@
     cart.forEach(function (item, index) {
       html += `
         <div class="fn-item">
-          <strong>${escapeText(item.name)}</strong> <span>(${escapeText(item.type || "Wholesale")})</span>
+          <strong>${escapeText(item.name)}</strong>
           <p>${money(item.price)} each</p>
           <label>Quantity:</label>
           <div class="fn-quantity-control" aria-label="Adjust quantity">
@@ -745,10 +745,10 @@
         button.setAttribute("data-product-name", name);
         button.setAttribute("data-product-price", price);
         button.setAttribute("data-product-moq", "1");
-        button.setAttribute("data-product-type", "Wholesale");
+        button.setAttribute("data-product-type", "Retail");
 
         button.addEventListener("click", function () {
-          addToCart(name, price, 1, "Wholesale");
+          addToCart(name, price, 1, "Retail");
         });
 
         const info = card.querySelector(".info");
@@ -775,7 +775,7 @@
           const name = button.getAttribute("data-product-name") || "";
           const price = Number(button.getAttribute("data-product-price"));
           const moq = Number(button.getAttribute("data-product-moq")) || 1;
-          const type = button.getAttribute("data-product-type") || "Wholesale";
+          const type = button.getAttribute("data-product-type") || "Retail";
           if (name && Number.isFinite(price) && price > 0) {
             addToCart(name, price, moq, type);
             const original = button.textContent;
