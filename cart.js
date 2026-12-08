@@ -15,8 +15,6 @@
     "Western Union",
     "APPLE PAY",
     "VENMO",
-    "GIFT CARD",
-    "BITCOIN",
     "E-Transfer",
     "OnePay",
     "GCash"
