@@ -655,6 +655,17 @@ footer{background:linear-gradient(90deg,#050505,#17140e,#050505)!important;borde
 .ai-perfume-art[data-art="15"]{background-position:100% 100%}
 .product-detail-image .detail-art{min-height:420px;height:100%;background-size:400% 400%}
 
+/* Keep new-product artwork inside the image frame so titles sit below it on the black card panel */
+#shop .card .photo{overflow:hidden!important}
+#shop .card .photo .ai-perfume-art{
+  width:100%!important;height:100%!important;min-height:0!important;
+  display:block!important;flex:none!important;
+}
+@media(max-width:700px){
+  #shop .card .photo{height:180px!important;overflow:hidden!important}
+  #shop .card .photo .ai-perfume-art{height:100%!important;min-height:0!important}
+}
+ 
 /* Keep added-product names as visible and legible as the original catalogue titles */
 #shop .card.ai-new-product .info h3{
  display:flex!important;align-items:center!important;justify-content:center!important;
