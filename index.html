@@ -323,7 +323,7 @@ body.catalog-active{background:#f5efe7!important;color:#30272a!important}
 .mobile-menu-toggle{display:none;background:transparent;color:#f0d9ad;border:1px solid #98734b;padding:8px 12px;font-size:22px;line-height:1;cursor:pointer}
 .product-detail-link{display:block;width:100%;margin:12px 0 4px;padding:11px 10px;border:1px solid #b18a55;background:transparent;color:#6b4b3d;font-size:10px;font-weight:bold;letter-spacing:1px;cursor:pointer}
 .product-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;align-items:start;max-width:1080px;margin:24px auto}
-.detail-gallery{position:relative;box-sizing:border-box;width:100%;max-width:100%;height:420px;min-width:0;overflow:hidden;touch-action:pan-y;display:flex;align-items:center;justify-content:center;background:#fffdf9;padding:10px}.detail-gallery img{box-sizing:border-box;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:28px;position:relative;z-index:1;background:#fffdf9}.detail-gallery .gallery-dots{z-index:4}.detail-gallery .gallery-dots i{background:rgba(255,255,255,.55);border:1px solid #9b8c7c}.detail-gallery .gallery-dots i.active{background:#fff;border-color:#6f6256}
+.detail-gallery{position:relative;box-sizing:border-box;width:100%;max-width:100%;height:420px;min-width:0;overflow:hidden;touch-action:pan-y;display:block;background:#fffdf9;padding:10px}.detail-gallery img{box-sizing:border-box;display:block;position:absolute!important;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:28px;background:#fffdf9;will-change:transform}.detail-gallery .gallery-dots{z-index:4}.detail-gallery .gallery-dots i{background:rgba(255,255,255,.55);border:1px solid #9b8c7c}.detail-gallery .gallery-dots i.active{background:#fff;border-color:#6f6256}
 .product-detail-image{box-sizing:border-box;background:#fffdf9;border:1px solid #e3d7c9;min-height:420px;min-width:0;overflow:hidden;display:grid;place-items:center;padding:24px}
 .product-detail-image>img{box-sizing:border-box;display:block;width:100%;max-width:100%;max-height:420px;object-fit:contain;padding:28px}
 .product-detail-copy{background:#fffdf9;color:#392d30;padding:28px;border:1px solid #e3d7c9}
@@ -852,12 +852,13 @@ function openProductDetail(product){
    const images=detailGallery.dataset.gallery.split('|'),currentIndex=Number(detailGallery.dataset.imageIndex||0),nextIndex=(currentIndex+(dx<0?1:-1)+images.length)%images.length;
    const current=detailGallery.querySelector('.detail-gallery-current');if(!current)return;
    detailGallery.dataset.animating="true";
-   const incoming=document.createElement('img');incoming.src=images[nextIndex];incoming.alt='Hermès Terre d’Hermès product view '+(nextIndex+1);incoming.style.position='absolute';incoming.style.top='0';incoming.style.left='0';incoming.style.zIndex='2';incoming.style.transform=dx<0?'translateX(100%)':'translateX(-100%)';
+   const incoming=document.createElement('img');incoming.src=images[nextIndex];incoming.alt='Hermès Terre d’Hermès product view '+(nextIndex+1);incoming.style.position='absolute';incoming.style.inset='0';incoming.style.zIndex='2';incoming.style.transform=dx<0?'translate3d(100%,0,0)':'translate3d(-100%,0,0)';
    incoming.onload=()=>{
     detailGallery.appendChild(incoming);
     const exit=dx<0?'-100%':'100%',enter=dx<0?'100%':'-100%';
-    const animations=[current.animate([{transform:'translateX(0)'},{transform:'translateX('+exit+')'}],{duration:320,easing:'ease-in-out'}),incoming.animate([{transform:'translateX('+enter+')'},{transform:'translateX(0)'}],{duration:320,easing:'ease-in-out'})];
-    Promise.all(animations.map(a=>a.finished)).then(()=>{current.remove();incoming.className='detail-gallery-current';incoming.style.position='relative';incoming.style.top='';incoming.style.left='';incoming.style.zIndex='1';incoming.style.transform='none';detailGallery.dataset.imageIndex=String(nextIndex);detailGallery.dataset.animating='false';detailGallery.querySelectorAll('.gallery-dots i').forEach((dot,i)=>dot.classList.toggle('active',i===nextIndex));});
+    incoming.style.inset='0';
+    const animations=[current.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+exit+',0,0)'}],{duration:320,easing:'ease-in-out'}),incoming.animate([{transform:'translate3d('+enter+',0,0)'},{transform:'translate3d(0,0,0)'}],{duration:320,easing:'ease-in-out'})];
+    Promise.all(animations.map(a=>a.finished)).then(()=>{current.remove();incoming.className='detail-gallery-current';incoming.style.position='absolute';incoming.style.inset='0';incoming.style.zIndex='1';incoming.style.transform='none';detailGallery.dataset.imageIndex=String(nextIndex);detailGallery.dataset.animating='false';detailGallery.querySelectorAll('.gallery-dots i').forEach((dot,i)=>dot.classList.toggle('active',i===nextIndex));});
    };
    incoming.onerror=()=>{detailGallery.dataset.animating='false';};
   },{passive:true});
