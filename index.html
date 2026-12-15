@@ -323,9 +323,9 @@ body.catalog-active{background:#f5efe7!important;color:#30272a!important}
 .mobile-menu-toggle{display:none;background:transparent;color:#f0d9ad;border:1px solid #98734b;padding:8px 12px;font-size:22px;line-height:1;cursor:pointer}
 .product-detail-link{display:block;width:100%;margin:12px 0 4px;padding:11px 10px;border:1px solid #b18a55;background:transparent;color:#6b4b3d;font-size:10px;font-weight:bold;letter-spacing:1px;cursor:pointer}
 .product-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;align-items:start;max-width:1080px;margin:24px auto}
-.detail-gallery{position:relative;width:100%;height:420px;overflow:hidden;touch-action:pan-y;display:flex;align-items:center;justify-content:center}.detail-gallery img{width:100%;height:100%;object-fit:contain;padding:18px;position:relative;z-index:1}.detail-gallery .gallery-dots{z-index:4}
-.product-detail-image{background:#fffdf9;border:1px solid #e3d7c9;min-height:420px;display:grid;place-items:center;padding:24px}
-.product-detail-image img{width:100%;max-height:540px;object-fit:contain}
+.detail-gallery{position:relative;box-sizing:border-box;width:100%;max-width:100%;height:420px;min-width:0;overflow:hidden;touch-action:pan-y;display:flex;align-items:center;justify-content:center;background:#fffdf9;padding:10px}.detail-gallery img{box-sizing:border-box;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;padding:28px;position:relative;z-index:1;background:#fffdf9}.detail-gallery .gallery-dots{z-index:4}.detail-gallery .gallery-dots i{background:rgba(255,255,255,.55);border:1px solid #9b8c7c}.detail-gallery .gallery-dots i.active{background:#fff;border-color:#6f6256}
+.product-detail-image{box-sizing:border-box;background:#fffdf9;border:1px solid #e3d7c9;min-height:420px;min-width:0;overflow:hidden;display:grid;place-items:center;padding:24px}
+.product-detail-image>img{box-sizing:border-box;display:block;width:100%;max-width:100%;max-height:420px;object-fit:contain;padding:28px}
 .product-detail-copy{background:#fffdf9;color:#392d30;padding:28px;border:1px solid #e3d7c9}
 .product-detail-copy h2{font:normal clamp(28px,4vw,42px) Georgia;color:#351c27;margin:14px 0}
 .detail-brand{color:#987044;font-size:13px;letter-spacing:2px;text-transform:uppercase}
