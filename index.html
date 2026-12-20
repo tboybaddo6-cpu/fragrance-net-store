@@ -733,6 +733,13 @@ function brandOf(name){return brandNames.find(b=>name.toLowerCase().startsWith(b
 function batchReferenceOf(product){const number=products.indexOf(product)+1;return product.batch_code||('FN-BR-'+String(number).padStart(4,'0'));}
 const brandSelect=document.getElementById('brand-filter');
 [...new Set(products.map(p=>brandOf(p.name)))].sort((a,b)=>a.localeCompare(b)).forEach(brand=>{const option=document.createElement('option');option.value=brand;option.textContent=brand;brandSelect.appendChild(option);});
+// Sample each product photo's outer edge and use that tone behind it.
+function matchGalleryBackground(img,frame){
+ if(!img||!frame)return;
+ const apply=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let y=0;y<24;y++)for(let z=0;z<24;z++)if(z<3||z>20||y<3||y>20){const k=(y*24+z)*4;if(d[k+3]>180){r+=d[k];g+=d[k+1];b+=d[k+2];n++;}}if(n)frame.style.setProperty('background','rgb('+Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n)+')','important');}catch(e){}};
+ if(img.complete&&img.naturalWidth)apply();else img.addEventListener('load',apply,{once:true});
+}
+
 function render(){
  const q=document.getElementById('search').value.trim().toLowerCase();
  const brand=brandSelect.value;
@@ -764,7 +771,7 @@ document.addEventListener('touchend',event=>{
  if(!current)return;
  photo.dataset.animating="true";
  const incoming=document.createElement('img');
- incoming.src=images[nextIndex];
+ incoming.crossOrigin="anonymous";incoming.src=images[nextIndex];
  incoming.alt=current.alt;
  incoming.style.position="absolute";
  incoming.style.top="0";
@@ -772,7 +779,7 @@ document.addEventListener('touchend',event=>{
  incoming.style.transform=dx<0?"translateX(100%)":"translateX(-100%)";
  incoming.style.zIndex="2";
  incoming.onload=()=>{
-  photo.appendChild(incoming);
+  photo.appendChild(incoming);matchGalleryBackground(incoming,photo);
   const distance=dx<0?"-100%":"100%";
   const enter=dx<0?"100%":"-100%";
   const out=current.animate([{transform:"translateX(0)"},{transform:"translateX("+distance+")"}],{duration:320,easing:"ease-in-out"});
@@ -839,7 +846,7 @@ function openProductDetail(product){
  const isTerre=product.name==="Hermès Terre d’Hermès";
  const terreImages=["IMG_7328.jpeg","IMG_7329.jpeg","IMG_7330.jpeg"];
  const detailImages=product.gallery||(isTerre?terreImages:[]);
-  const productImages=detailImages.length?'<div class="detail-gallery" data-gallery="'+detailImages.join('|')+'" data-image-index="0"><img class="detail-gallery-current" src="'+detailImages[0]+'" alt="'+esc(product.name)+' product view 1"><span class="gallery-dots" aria-hidden="true">'+detailImages.map((_,i)=>'<i'+(i===0?' class="active"':'')+'></i>').join('')+'</span></div>':(products.findIndex(p=>p.name===product.name)<100?'<img src="'+esc(product.image)+'" alt="'+esc(product.name)+'">':'<div class="ai-perfume-art detail-art" data-art="'+((products.findIndex(p=>p.name===product.name)-100)%16)+'" role="img" aria-label="'+esc(product.name)+'"></div>');
+  const productImages=detailImages.length?'<div class="detail-gallery" data-gallery="'+detailImages.join('|')+'" data-image-index="0"><img crossorigin="anonymous" class="detail-gallery-current" src="'+detailImages[0]+'" alt="'+esc(product.name)+' product view 1"><span class="gallery-dots" aria-hidden="true">'+detailImages.map((_,i)=>'<i'+(i===0?' class="active"':'')+'></i>').join('')+'</span></div>':(products.findIndex(p=>p.name===product.name)<100?'<img src="'+esc(product.image)+'" alt="'+esc(product.name)+'">':'<div class="ai-perfume-art detail-art" data-art="'+((products.findIndex(p=>p.name===product.name)-100)%16)+'" role="img" aria-label="'+esc(product.name)+'"></div>');
  target.innerHTML=`<button type="button" class="detail-back" id="detail-back">← BACK TO CATALOGUE</button><div class="product-detail-layout"><div class="product-detail-image">${productImages}</div><div class="product-detail-copy"><div class="kicker">FRAGRANCE NET COLLECTION</div><h2>${esc(product.name)}</h2><p class="detail-brand">${esc(brand)}</p><div class="detail-price-grid"><div><strong>$${Number(product.wholesale).toFixed(2)}</strong></div></div><div class="product-facts detail-facts"><span><b>Brand</b>${esc(brand)}</span><span><b>Bottle size</b>${product.size||"100ml"}</span><span><b>Batch Reference</b>${ref}</span><span><b>Minimum order</b>${esc(product.moq)} pieces</span></div><div class="detail-information"><h3>Product information</h3>${isTerre?`<p>Terre d’Hermès Parfum tells the story of man’s relationship with the earth and the elements. A warm, woody fragrance combining enveloping cedar, sparkling grapefruit and a radiant note of shiso.</p><p>Olfactory emotion: Warm, sensual. Main raw materials: Grapefruit, cedar and shiso. Made in France. Volume: 75 ml. Product reference: V107757V0.</p><p>The bottle features an orange base and metal shoulders, with a sliding spray cover designed by Philippe Mouquet.</p>`:`<p>This listing identifies the fragrance and displays the current listed price.</p>`}<p>Shipping and any applicable taxes are quoted separately after we confirm your delivery destination.</p></div><div class="product-actions detail-actions"><button class="fn-add" type="button" data-product-name="${esc(product.name)}" data-product-price="${esc(product.wholesale)}" data-product-moq="${esc(product.moq)}" data-product-type="Retail">ADD TO CART</button></div><a class="detail-contact" href="https://wa.me/15758327844?text=${encodeURIComponent('Hello Fragrance Net, please confirm the details and availability of '+product.name+'.')}" target="_blank" rel="noopener">ASK ABOUT THIS FRAGRANCE</a></div></div>`;
  showPage('product-detail');
  const detailGallery=target.querySelector('.detail-gallery');
@@ -855,7 +862,7 @@ function openProductDetail(product){
    detailGallery.dataset.animating="true";
    const incoming=document.createElement('img');incoming.src=images[nextIndex];incoming.alt='Hermès Terre d’Hermès product view '+(nextIndex+1);incoming.style.position='absolute';incoming.style.inset='0';incoming.style.zIndex='2';incoming.style.transform=dx<0?'translate3d(100%,0,0)':'translate3d(-100%,0,0)';
    incoming.onload=()=>{
-    detailGallery.appendChild(incoming);
+    detailGallery.appendChild(incoming);matchGalleryBackground(incoming,detailGallery);
     const exit=dx<0?'-100%':'100%',enter=dx<0?'100%':'-100%';
     incoming.style.inset='0';
     const animations=[current.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+exit+',0,0)'}],{duration:320,easing:'ease-in-out'}),incoming.animate([{transform:'translate3d('+enter+',0,0)'},{transform:'translate3d(0,0,0)'}],{duration:320,easing:'ease-in-out'})];
